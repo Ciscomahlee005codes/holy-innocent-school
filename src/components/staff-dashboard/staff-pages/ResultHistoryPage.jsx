@@ -1,0 +1,413 @@
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../../../Context/AuthContext.jsx";
+import { supabase } from "../../../lib/supabase.js";
+import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
+import { gradeFor } from "../../../lib/grading.js";
+import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
+import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
+import ReportCard, { ordinal } from "./ReportCard.jsx";
+// ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
+
+const TERM_ORDER = { first: 1, second: 2, third: 3 };
+
+const round1 = (value) => Math.round(value * 10) / 10;
+const round2 = (value) => Math.round(value * 100) / 100;
+
+// 08012345678 or +2348012345678 -> 2348012345678 (what WhatsApp links need)
+function whatsappNumber(raw) {
+  if (!raw) return "";
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("234")) return digits;
+  if (digits.startsWith("0")) return `234${digits.slice(1)}`;
+  return digits.length === 10 ? `234${digits}` : digits;
+}
+
+function buildShareText({ student, className, termLabel, session, report }) {
+  const lines = [
+    "Holy Innocents Secondary School",
+    `${termLabel}, ${session} result`,
+    `Student: ${student.full_name}${className ? ` (${className})` : ""}`,
+    "",
+    ...report.rows.map((row) => `${row.subject}: ${row.total ?? "—"} (${row.grade})`),
+  ];
+  if (report.summary) {
+    lines.push("", `Average: ${report.summary.average}% (Grade ${report.summary.grade})`);
+    if (report.summary.position) {
+      lines.push(`Position: ${ordinal(report.summary.position)} of ${report.summary.classSize}`);
+    }
+  }
+  if (report.missingSubjects.length > 0) {
+    lines.push("", `Not yet available: ${report.missingSubjects.join(", ")}`);
+  }
+  return lines.join("\n");
+}
+
+export default function ResultHistoryPage({ setPage }) {
+  const { user } = useAuth();
+  const settings = useSchoolSettings();
+  const { assignments, loading: assignmentsLoading, error: assignmentsError, reload } =
+    useTeacherAssignments(user?.id);
+
+  const [selectedClassId, setSelectedClassId] = useState("");
+  const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [selectedTermKey, setSelectedTermKey] = useState("");
+
+  const [students, setStudents] = useState([]);
+  const [terms, setTerms] = useState([]); // [{ key, session, term }] that have approved results
+  const [expectedSubjects, setExpectedSubjects] = useState([]); // subject names the class takes
+  const [classLoading, setClassLoading] = useState(false);
+  const [classError, setClassError] = useState("");
+
+  const [sheets, setSheets] = useState([]); // approved sheets for the chosen term
+  const [sheetsLoading, setSheetsLoading] = useState(false);
+  const [sheetsError, setSheetsError] = useState("");
+  const [photoUrl, setPhotoUrl] = useState(null);
+
+  /* ---------- The teacher's classes ---------- */
+
+  const classes = useMemo(() => {
+    const byId = new Map();
+    assignments.forEach((row) => {
+      if (row.classes) byId.set(row.class_id, row.classes);
+    });
+    return [...byId.values()].sort((a, b) => a.sort_order - b.sort_order);
+  }, [assignments]);
+
+  const classId = classes.some((c) => c.id === selectedClassId) ? selectedClassId : classes[0]?.id ?? "";
+  const selectedClass = classes.find((c) => c.id === classId);
+
+  /* ---------- Students, available terms and the class's subjects ---------- */
+
+  useEffect(() => {
+    if (!classId) return undefined;
+
+    let active = true;
+    setClassLoading(true);
+    setClassError("");
+
+    Promise.all([
+      supabase
+        .from("students")
+        .select("id, full_name, registration_number, photo_path, guardian_phone, guardian_email")
+        .eq("class_id", classId)
+        .eq("status", "active")
+        .order("full_name"),
+      supabase.from("results").select("session, term").eq("class_id", classId).eq("status", "approved"),
+      supabase.from("class_subjects").select("subjects(name)").eq("class_id", classId),
+    ]).then(([studentResult, termResult, subjectResult]) => {
+      if (!active) return;
+
+      if (studentResult.error || termResult.error || subjectResult.error) {
+        console.error("Result history failed:", studentResult.error ?? termResult.error ?? subjectResult.error);
+        setClassError("Could not load this class. Check your connection and try again.");
+        setClassLoading(false);
+        return;
+      }
+
+      const byKey = new Map();
+      (termResult.data ?? []).forEach((row) => {
+        byKey.set(`${row.session}|${row.term}`, { key: `${row.session}|${row.term}`, session: row.session, term: row.term });
+      });
+      const termList = [...byKey.values()].sort(
+        (a, b) => b.session.localeCompare(a.session) || TERM_ORDER[b.term] - TERM_ORDER[a.term]
+      );
+
+      setStudents(studentResult.data ?? []);
+      setTerms(termList);
+      setExpectedSubjects((subjectResult.data ?? []).map((row) => row.subjects?.name).filter(Boolean));
+      setClassLoading(false);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [classId]);
+
+  const currentKey = settings ? `${settings.session}|${settings.term}` : "";
+  const defaultTermKey = terms.some((t) => t.key === currentKey) ? currentKey : terms[0]?.key ?? "";
+  const termKey = terms.some((t) => t.key === selectedTermKey) ? selectedTermKey : defaultTermKey;
+  const selectedTerm = terms.find((t) => t.key === termKey);
+  const termLabel = selectedTerm ? TERM_LABELS[selectedTerm.term] : "";
+
+  const studentId = students.some((s) => s.id === selectedStudentId) ? selectedStudentId : students[0]?.id ?? "";
+  const selectedStudent = students.find((s) => s.id === studentId);
+
+  /* ---------- Approved sheets (all subjects) for the chosen term ---------- */
+
+  useEffect(() => {
+    if (!classId || !selectedTerm) {
+      setSheets([]);
+      return undefined;
+    }
+
+    let active = true;
+    setSheetsLoading(true);
+    setSheetsError("");
+
+    supabase
+      .from("results")
+      .select("id, subjects(name), result_scores(student_id, ca_score, exam_score, total)")
+      .eq("class_id", classId)
+      .eq("session", selectedTerm.session)
+      .eq("term", selectedTerm.term)
+      .eq("status", "approved")
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Result history sheets failed:", error);
+          setSheetsError("Could not load the results. Check your connection and try again.");
+          setSheets([]);
+        } else {
+          setSheets(data ?? []);
+        }
+        setSheetsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [classId, selectedTerm]);
+
+  // Photo of the chosen student
+  const photoPath = selectedStudent?.photo_path;
+  useEffect(() => {
+    if (!photoPath) {
+      setPhotoUrl(null);
+      return undefined;
+    }
+    let active = true;
+    getStudentPhotoUrls([photoPath]).then((urls) => {
+      if (active) setPhotoUrl(urls[photoPath] ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [photoPath]);
+
+  /* ---------- Build the report card ---------- */
+
+  const report = useMemo(() => {
+    if (!studentId || sheets.length === 0) return null;
+
+    // Everyone's running totals, for the position in class
+    const averages = new Map();
+    sheets.forEach((sheet) => {
+      (sheet.result_scores ?? []).forEach((score) => {
+        if (score.total == null) return;
+        const entry = averages.get(score.student_id) ?? { sum: 0, count: 0 };
+        entry.sum += Number(score.total);
+        entry.count += 1;
+        averages.set(score.student_id, entry);
+      });
+    });
+
+    const rows = sheets
+      .map((sheet) => {
+        const scores = sheet.result_scores ?? [];
+        const own = scores.find((score) => score.student_id === studentId);
+        const totals = scores.map((score) => score.total).filter((total) => total != null).map(Number);
+        return {
+          subject: sheet.subjects?.name ?? "—",
+          ca: own?.ca_score ?? null,
+          exam: own?.exam_score ?? null,
+          total: own?.total ?? null,
+          grade: gradeFor(own?.total ?? null),
+          classAverage: totals.length ? round1(totals.reduce((a, b) => a + b, 0) / totals.length) : null,
+        };
+      })
+      .sort((a, b) => a.subject.localeCompare(b.subject));
+
+    const approvedNames = new Set(rows.map((row) => row.subject));
+    const missingSubjects = expectedSubjects.filter((name) => !approvedNames.has(name)).sort();
+    const complete = missingSubjects.length === 0;
+
+    let summary = null;
+    const mine = averages.get(studentId);
+    if (mine) {
+      const myAverage = mine.sum / mine.count;
+      summary = {
+        totalMarks: round2(mine.sum),
+        average: round1(myAverage),
+        grade: gradeFor(round1(myAverage)),
+        // A position is only fair once every subject is approved
+        position: complete ? 1 + [...averages.values()].filter((e) => e.sum / e.count > myAverage).length : null,
+        classSize: averages.size,
+      };
+    }
+
+    return { rows, summary, missingSubjects, complete };
+  }, [sheets, studentId, expectedSubjects]);
+
+  /* ---------- Share ---------- */
+
+  function share(kind) {
+    if (!report || !selectedStudent) return;
+    if (
+      !report.complete &&
+      !window.confirm(
+        `This report is incomplete (${report.missingSubjects.length} subject(s) not yet approved). Share it anyway?`
+      )
+    ) {
+      return;
+    }
+
+    const text = buildShareText({
+      student: selectedStudent,
+      className: selectedClass?.name,
+      termLabel,
+      session: selectedTerm.session,
+      report,
+    });
+
+    if (kind === "email") {
+      const subject = `${selectedStudent.full_name}: ${termLabel}, ${selectedTerm.session} result`;
+      window.location.href = `mailto:${selectedStudent.guardian_email ?? ""}?subject=${encodeURIComponent(
+        subject
+      )}&body=${encodeURIComponent(text)}`;
+    } else {
+      const number = whatsappNumber(selectedStudent.guardian_phone);
+      window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    }
+  }
+
+  /* ---------- Page ---------- */
+
+  if (!assignmentsLoading && !assignmentsError && assignments.length === 0) {
+    return (
+      <section className="sd-panel sd-page-panel">
+        <h3>No classes assigned yet</h3>
+        <p className="sd-empty">
+          Report cards appear here for the classes you teach. Please ask the administrator to assign your classes and
+          subjects.
+        </p>
+        <button className="sd-primary-btn" onClick={() => setPage("classes-subjects")} type="button">
+          My classes &amp; subjects
+        </button>
+      </section>
+    );
+  }
+
+  const busy = assignmentsLoading || classLoading || sheetsLoading;
+  const shareNote = selectedStudent
+    ? `Sharing opens your email app or WhatsApp with the result already written out. Email: ${
+        selectedStudent.guardian_email || "no guardian email saved, so you choose the recipient"
+      }. WhatsApp: ${
+        selectedStudent.guardian_phone || "no guardian phone saved, so you choose the contact"
+      }. Nothing is sent automatically.`
+    : "";
+
+  let cardArea;
+  if (assignmentsError || classError || sheetsError) {
+    cardArea = (
+      <section className="sd-panel sd-page-panel">
+        <p className="sd-empty" role="alert">
+          {assignmentsError || classError || sheetsError}{" "}
+          <button className="sd-link-btn" onClick={assignmentsError ? reload : () => window.location.reload()} type="button">
+            Try again
+          </button>
+        </p>
+      </section>
+    );
+  } else if (busy) {
+    cardArea = (
+      <section className="sd-panel sd-page-panel">
+        <p className="sd-empty">Loading report card…</p>
+      </section>
+    );
+  } else if (students.length === 0) {
+    cardArea = (
+      <section className="sd-panel sd-page-panel">
+        <p className="sd-empty">No students are enrolled in {selectedClass?.name ?? "this class"} yet.</p>
+      </section>
+    );
+  } else if (terms.length === 0 || !report) {
+    cardArea = (
+      <section className="sd-panel sd-page-panel">
+        <h3>No approved results yet</h3>
+        <p className="sd-empty">
+          Report cards appear here once the administrator approves result sheets for {selectedClass?.name ?? "this class"}.
+        </p>
+      </section>
+    );
+  } else {
+    cardArea = (
+      <ReportCard
+        missingSubjects={report.missingSubjects}
+        rows={report.rows}
+        session={selectedTerm.session}
+        student={{
+          name: selectedStudent.full_name,
+          registrationNumber: selectedStudent.registration_number,
+          className: selectedClass?.name,
+          photoUrl,
+        }}
+        summary={report.summary}
+        termLabel={termLabel}
+      />
+    );
+  }
+
+  return (
+    <div className="sd-results-layout">
+      <section className="sd-panel sd-result-controls">
+        <div>
+          <span className="sd-kicker">Report cards</span>
+          <h3>Result history</h3>
+        </div>
+        <label>
+          Class
+          <select onChange={(event) => setSelectedClassId(event.target.value)} value={classId}>
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Select student
+          <select
+            disabled={students.length === 0}
+            onChange={(event) => setSelectedStudentId(event.target.value)}
+            value={studentId}
+          >
+            {students.map((student) => (
+              <option key={student.id} value={student.id}>
+                {student.full_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Term
+          <select
+            disabled={terms.length === 0}
+            onChange={(event) => setSelectedTermKey(event.target.value)}
+            value={termKey}
+          >
+            {terms.map((t) => (
+              <option key={t.key} value={t.key}>
+                {TERM_LABELS[t.term]} · {t.session}
+              </option>
+            ))}
+            {terms.length === 0 && <option value="">No approved results yet</option>}
+          </select>
+        </label>
+        <p>Report card built from the results the administrator has approved.</p>
+        <div className="sd-share-actions">
+          <button className="sd-primary-btn" disabled={!report} onClick={() => window.print()} type="button">
+            Print result <span>⌑</span>
+          </button>
+          <button className="sd-secondary-btn" disabled={!report} onClick={() => share("email")} type="button">
+            Share by email
+          </button>
+          <button className="sd-secondary-btn" disabled={!report} onClick={() => share("whatsapp")} type="button">
+            Share on WhatsApp
+          </button>
+        </div>
+        {shareNote && <p className="sd-share-note">{shareNote}</p>}
+      </section>
+      {cardArea}
+    </div>
+  );
+}
