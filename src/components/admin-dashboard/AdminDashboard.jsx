@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import { TERM_LABELS, shortSession, useSchoolSettings } from "../../hooks/useSchoolSettings.js";
+import SchoolLogo from "../SchoolLogo.jsx";
 import AcademicsPage from "./pages/AcademicsPage";
 import AnnouncementsPage from "./pages/AnnouncementsPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -43,16 +44,6 @@ const PAGES = {
 };
 
 const SECTION_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
-
-function Crest() {
-  return (
-    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
-}
 
 export default function AdminDashboard() {
   const [navOpen, setNavOpen] = useState(false);
@@ -112,7 +103,7 @@ export default function AdminDashboard() {
       )}
       <aside className={navOpen ? "admin-sidebar admin-sidebar-open" : "admin-sidebar"} id="admin-sidebar">
         <a className="admin-brand" href="/">
-          <Crest />
+          <SchoolLogo className="admin-brand-logo" />
           <span>Holy Innocents<small>ADMIN PORTAL</small></span>
         </a>
         <div className="admin-school-label">SECONDARY SCHOOL · AMAGUNZE</div>

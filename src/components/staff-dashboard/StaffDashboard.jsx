@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext.jsx";
+import SchoolLogo from "../SchoolLogo.jsx";
 import "./StaffDashboard.css";
 import DashboardPage from "./staff-pages/DashboardPage";
 import StudentsPage from "./staff-pages/StudentsPage";
@@ -116,16 +117,6 @@ function NavIcon({ name }) {
 
 function getInitials(name) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
-}
-
-function Crest() {
-  return (
-    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
 }
 
 export default function StaffDashboard() {
@@ -353,7 +344,7 @@ export default function StaffDashboard() {
         <button className="sd-mobile-overlay" type="button" aria-label="Close navigation menu" onClick={() => setNavOpen(false)} />
       )}
       <aside className={navOpen ? "sd-sidebar sd-mobile-open" : "sd-sidebar"} id="sd-sidebar">
-        <a className="sd-brand" href="/"><Crest /><span>Holy Innocents<small>SCHOOL PORTAL</small></span></a>
+        <a className="sd-brand" href="/"><SchoolLogo className="sd-brand-logo" /><span>Holy Innocents<small>SCHOOL PORTAL</small></span></a>
         <nav className="sd-nav" aria-label="Staff dashboard">
           {NAV_GROUPS.map((group) => (
             <section className="sd-nav-group" key={group.label}>
@@ -403,7 +394,7 @@ export default function StaffDashboard() {
           >
             <span className="sd-menu-icon" aria-hidden="true">{navOpen ? "×" : "☰"}</span>
           </button>
-          <div className="sd-mobile-brand"><Crest /><span>Holy Innocents<small>School Portal</small></span></div>
+          <div className="sd-mobile-brand"><SchoolLogo className="sd-mobile-brand-logo" /><span>Holy Innocents<small>School Portal</small></span></div>
           <div className="sd-breadcrumb">School Portal <span>/</span> <strong>{PAGE_TITLES[page]}</strong></div>
           <button
             aria-label="View my profile"

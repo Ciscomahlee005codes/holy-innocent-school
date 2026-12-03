@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import SchoolLogo from "../../SchoolLogo.jsx";
 import { supabase } from "../../../lib/supabase.js";
 import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
 import { useAuth } from "../../../Context/AuthContext.jsx";
@@ -135,9 +136,7 @@ export default function DashboardPage() {
             {settings ? `${TERM_LABELS[settings.term]} · ${settings.session}` : "Holy Innocents Secondary School"}
           </span>
         </div>
-        <div aria-hidden="true" className="admin-welcome-mark">
-          HI
-        </div>
+        <SchoolLogo className="admin-welcome-mark" />
       </section>
 
       {!loading && o.failed && (

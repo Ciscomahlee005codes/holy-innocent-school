@@ -1,4 +1,5 @@
 import { CA_MAX, EXAM_MAX, GRADE_KEY } from "../../../lib/grading.js";
+import SchoolLogo from "../../SchoolLogo.jsx";
 import "./ReportCard.css";
 
 // A printable report card. It only displays what it is given, so the staff pages
@@ -16,16 +17,6 @@ function getInitials(name) {
   return parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
 }
 
-function Crest() {
-  return (
-    <svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
-}
-
 export function ordinal(n) {
   const rest = n % 100;
   if (rest >= 11 && rest <= 13) return `${n}th`;
@@ -40,7 +31,7 @@ export default function ReportCard({ student, termLabel, session, rows, summary,
   return (
     <article aria-label={`Report card for ${student.name}`} className="rc-card">
       <header className="rc-header">
-        <Crest />
+        <SchoolLogo className="rc-logo" />
         <div>
           <h2>{SCHOOL_NAME}</h2>
           <p>Amagunze · Nkanu East · Enugu State</p>

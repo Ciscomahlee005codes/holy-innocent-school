@@ -15,7 +15,7 @@ const STATUS_CLASS = {
   invited: "admin-pending",
 };
 
-const EMPTY_FORM = { fullName: "", email: "", subjectIds: [], classIds: [] };
+const EMPTY_FORM = { fullName: "", email: "", subjectIds: [], customSubject: "", classIds: [] };
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
@@ -192,14 +192,17 @@ export default function StaffPage() {
     setInviting(true);
 
     const email = form.email.trim();
+    const selectedSubjects = subjects
+      .filter((item) => form.subjectIds.includes(item.id))
+      .map((item) => item.name);
+    const customSubject = form.customSubject.trim();
+    if (customSubject) selectedSubjects.push(customSubject);
+
     const { data, error } = await supabase.functions.invoke("smooth-endpoint", {
       body: {
         email,
         full_name: form.fullName.trim(),
-        subject: subjects
-          .filter((item) => form.subjectIds.includes(item.id))
-          .map((item) => item.name)
-          .join(", "),
+        subject: selectedSubjects.join(", "),
         class_ids: form.classIds,
         redirect_to: `${window.location.origin}/set-password`,
       },
@@ -415,6 +418,15 @@ export default function StaffPage() {
               )}
             </div>
           </details>
+          <label>
+            Subject not listed? <span>(optional)</span>
+            <input
+              onChange={updateField("customSubject")}
+              placeholder="Type a subject"
+              type="text"
+              value={form.customSubject}
+            />
+          </label>
           {subjectsError && (
             <p className="admin-announcement-error" role="alert">
               {subjectsError}{" "}

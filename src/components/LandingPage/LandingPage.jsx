@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./LandingPage.css";
 import { supabase } from "../../lib/supabase.js";
 import { getAnnouncementImageUrl } from "../../lib/announcementImages.js";
+import SchoolLogo from "../SchoolLogo.jsx";
 import learningTogetherImage from "../../assets/Holy-inn-image2.jpeg";
 import curiosityImage from "../../assets/Holy-inn-image1.jpeg";
 import communityImage from "../../assets/Holy-inn-image3.jpeg";
@@ -60,16 +61,6 @@ const eventDateFormat = new Intl.DateTimeFormat("en-NG", {
   year: "numeric",
 });
 
-function Crest() {
-  return (
-    <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
-}
-
 export default function LandingPage({ loginHref = "/login" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [announcements, setAnnouncements] = useState([]);
@@ -123,7 +114,7 @@ export default function LandingPage({ loginHref = "/login" }) {
       <header className="lp-header">
         <div className="lp-wrap lp-header-row">
           <a className="lp-brand" href="#lp-top" onClick={closeMenu} aria-label="Holy Innocents Secondary School home">
-            <Crest />
+            <SchoolLogo className="lp-brand-logo" />
             <span className="lp-brand-name">
               Holy Innocents
               <small>Secondary School · Amagunze</small>
@@ -312,7 +303,7 @@ export default function LandingPage({ loginHref = "/login" }) {
           <div className="lp-footer-main">
             <div className="lp-footer-brand">
               <a className="lp-brand" href="#lp-top">
-                <Crest />
+                <SchoolLogo className="lp-brand-logo" />
                 <span className="lp-brand-name">Holy Innocents<small>Secondary School · Amagunze</small></span>
               </a>
               <p>Helping every student learn, grow and find their way forward.</p>

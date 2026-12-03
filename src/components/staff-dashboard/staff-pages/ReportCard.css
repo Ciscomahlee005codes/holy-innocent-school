@@ -15,6 +15,7 @@
 .rc-card *::after { box-sizing: border-box; }
 
 .rc-header { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 3px double #173c30; }
+.rc-logo { width: 54px; height: 54px; flex: 0 0 auto; object-fit: contain; }
 .rc-header h2 { margin: 0; color: #173c30; font: 700 1.5rem/1.2 Georgia, serif; }
 .rc-header p { margin: 0.15rem 0 0; color: #55645b; font-size: 0.8rem; }
 .rc-header .rc-title { color: #173c30; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }

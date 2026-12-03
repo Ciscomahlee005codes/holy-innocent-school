@@ -1,4 +1,5 @@
 import { getGrade, getScore, getTotal } from "./results";
+import SchoolLogo from "../../SchoolLogo.jsx";
 
 export function StudentAvatar({ student, name, className = "" }) {
   const displayName = name || student?.name || student?.full_name || "";
@@ -62,16 +63,6 @@ export function StudentTable({ students, classes = [], grouped = false }) {
   );
 }
 
-function Crest() {
-  return (
-    <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
-}
-
 export function ResultSheet({ student, subjects, scores }) {
   const total = subjects.reduce((sum, subject) => sum + getTotal(scores, student.id, subject), 0);
   const average = subjects.length ? Math.round(total / subjects.length) : 0;
@@ -79,7 +70,7 @@ export function ResultSheet({ student, subjects, scores }) {
   return (
     <article className="sd-result-sheet">
       <div className="sd-sheet-heading">
-        <Crest />
+        <SchoolLogo className="sd-sheet-logo" />
         <div><p>Holy Innocents Secondary School</p><span>Amagunze · Nkanu East · Enugu State</span></div>
       </div>
       <div className="sd-sheet-title"><h3>Student Report</h3><span>First Term · 2026/2027</span></div>

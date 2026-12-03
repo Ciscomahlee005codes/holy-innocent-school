@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../../Context/AuthContext.jsx";
+import SchoolLogo from "../SchoolLogo.jsx";
 import "./AdminLogin.css"; // reuses the login card styles
 
 export default function SetPassword() {
@@ -109,7 +110,7 @@ export default function SetPassword() {
   return (
     <main className="admin-login">
       <section aria-labelledby="set-password-title" className="admin-login-card">
-        <div aria-hidden="true" className="admin-login-crest">HI</div>
+        <SchoolLogo className="admin-login-crest" />
         <p className="admin-login-kicker">Holy Innocents Secondary School</p>
         <h1 id="set-password-title">Set your password</h1>
         {session && (

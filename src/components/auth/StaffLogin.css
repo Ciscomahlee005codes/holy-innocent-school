@@ -54,7 +54,8 @@
 .staff-login-back { position: absolute; top: 2rem; left: clamp(2rem, 6vw, 6rem); color: var(--sl-muted); font-size: 0.82rem; text-decoration: none; }
 .staff-login-back:hover { color: var(--sl-green); }
 .staff-login-form-wrap { width: min(100%, 410px); margin-inline: auto; }
-.staff-login-form-wrap > svg { margin-bottom: 1.7rem; }
+.staff-login-form-logo { width: 46px; height: 46px; margin-bottom: 1.7rem; object-fit: contain; }
+.staff-login-brand-logo { width: 46px; height: 46px; flex: 0 0 auto; object-fit: contain; }
 .staff-login-form-wrap h2 { margin: 0 0 0.65rem; color: var(--sl-green); font: 500 clamp(2rem, 3vw, 2.6rem)/1.16 "Playfair Display", Georgia, serif; letter-spacing: -0.03em; }
 .staff-login-intro { margin: 0 0 2rem; color: var(--sl-muted); font-size: 0.92rem; }
 .staff-login form > label, .staff-login-password-label > label { display: block; margin-bottom: 0.45rem; color: #344239; font-size: 0.8rem; font-weight: 700; }
@@ -92,7 +93,7 @@
 @media (max-width: 640px) {
   .staff-login { grid-template-columns: 1fr; }
   .staff-login-visual { min-height: 245px; padding: 1.25rem 1.5rem; }
-  .staff-login-brand svg { width: 40px; height: 40px; }
+  .staff-login-brand-logo { width: 40px; height: 40px; }
   .staff-login-brand { font-size: 1rem; }
   .staff-login-brand small { font-size: 0.58rem; }
   .staff-login-quote { padding: 1.5rem 0 0.4rem; }
@@ -102,7 +103,7 @@
   .staff-login-location { display: none; }
   .staff-login-panel { min-height: calc(100vh - 245px); justify-content: flex-start; padding: 4.3rem 1.5rem 4.5rem; }
   .staff-login-back { top: 1.4rem; left: 1.5rem; }
-  .staff-login-form-wrap > svg { display: none; }
+  .staff-login-form-logo { display: none; }
   .staff-login-form-wrap h2 { font-size: 2rem; }
   .staff-login-copyright { bottom: 1rem; }
 }

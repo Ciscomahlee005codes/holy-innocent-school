@@ -2,17 +2,8 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../../Context/AuthContext.jsx";
+import SchoolLogo from "../SchoolLogo.jsx";
 import "./StaffLogin.css";
-
-function SchoolCrest() {
-  return (
-    <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-      <path d="M24 3 42 10v13c0 11-7.3 18.7-18 22C13.3 41.7 6 34 6 23V10z" fill="#c59a4a" />
-      <path d="M24 12v23M15 20h18" stroke="#173c30" strokeWidth="3" strokeLinecap="round" />
-      <path d="m18 31 6 4 6-4" fill="none" stroke="#173c30" strokeWidth="2" />
-    </svg>
-  );
-}
 
 // Same message whether the email or the password was wrong, so nobody can probe which emails exist
 function friendlyAuthError(error) {
@@ -130,7 +121,7 @@ export default function StaffLogin() {
     <main className="staff-login">
       <section className="staff-login-visual" aria-label="Holy Innocents Secondary School">
         <Link className="staff-login-brand" to="/">
-          <SchoolCrest />
+        <SchoolLogo className="staff-login-brand-logo" />
           <span>
             Holy Innocents
             <small>Secondary School · Amagunze</small>
@@ -147,7 +138,7 @@ export default function StaffLogin() {
       <section className="staff-login-panel">
         <Link className="staff-login-back" to="/">← Back to school website</Link>
         <div className="staff-login-form-wrap">
-          <SchoolCrest />
+          <SchoolLogo alt="Holy Innocents Secondary School" className="staff-login-form-logo" />
           <p className="staff-login-kicker">Welcome back</p>
           <h2>Sign in to your account</h2>
           <p className="staff-login-intro">
