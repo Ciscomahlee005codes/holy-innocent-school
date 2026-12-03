@@ -15,7 +15,7 @@ const STATUS_CLASS = {
   invited: "admin-pending",
 };
 
-const EMPTY_FORM = { fullName: "", email: "", subject: "", classIds: [] };
+const EMPTY_FORM = { fullName: "", email: "", subjectIds: [], classIds: [] };
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
@@ -49,6 +49,8 @@ async function readFunctionError(error, data, fallback) {
 export default function StaffPage() {
   const [staff, setStaff] = useState([]);
   const [classes, setClasses] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [subjectsError, setSubjectsError] = useState("");
   const [assignments, setAssignments] = useState([]); // rows from teacher_assignments
   const [classSubjects, setClassSubjects] = useState([]); // which subjects each class takes
   const [assignmentsLoaded, setAssignmentsLoaded] = useState(false);
@@ -72,13 +74,14 @@ export default function StaffPage() {
 
   const loadStaff = useCallback(async () => {
     setLoadError("");
-    const [staffResult, classesResult, assignmentResult, classSubjectResult] = await Promise.all([
+    const [staffResult, classesResult, subjectsResult, assignmentResult, classSubjectResult] = await Promise.all([
       supabase
         .from("profiles")
         .select("*")
         .eq("role", "teacher")
         .order("created_at", { ascending: false }),
       supabase.from("classes").select("id, name").order("sort_order"),
+      supabase.from("subjects").select("id, name").order("name"),
       supabase.from("teacher_assignments").select("id, teacher_id, class_id, subject_id, subjects(name)"),
       supabase.from("class_subjects").select("class_id, subjects(id, name)"),
     ]);
@@ -89,6 +92,13 @@ export default function StaffPage() {
       setStaff(staffResult.data ?? []);
     }
     if (!classesResult.error) setClasses(classesResult.data ?? []);
+    if (subjectsResult.error) {
+      setSubjects([]);
+      setSubjectsError("Could not load subjects. Check your connection and try again.");
+    } else {
+      setSubjects(subjectsResult.data ?? []);
+      setSubjectsError("");
+    }
 
     // If teacher-assignments.sql has not been run yet, the page still works without this part
     if (!assignmentResult.error && !classSubjectResult.error) {
@@ -166,6 +176,15 @@ export default function StaffPage() {
     }));
   }
 
+  function toggleSubject(subjectId) {
+    setForm((current) => ({
+      ...current,
+      subjectIds: current.subjectIds.includes(subjectId)
+        ? current.subjectIds.filter((id) => id !== subjectId)
+        : [...current.subjectIds, subjectId],
+    }));
+  }
+
   async function handleInvite(event) {
     event.preventDefault();
     setFormError("");
@@ -177,7 +196,10 @@ export default function StaffPage() {
       body: {
         email,
         full_name: form.fullName.trim(),
-        subject: form.subject.trim(),
+        subject: subjects
+          .filter((item) => form.subjectIds.includes(item.id))
+          .map((item) => item.name)
+          .join(", "),
         class_ids: form.classIds,
         redirect_to: `${window.location.origin}/set-password`,
       },
@@ -366,15 +388,41 @@ export default function StaffPage() {
               value={form.email}
             />
           </label>
-          <label>
-            Subject <span>(optional)</span>
-            <input
-              onChange={updateField("subject")}
-              placeholder="e.g. Mathematics"
-              type="text"
-              value={form.subject}
-            />
-          </label>
+          <details className="admin-subject-picker">
+            <summary>
+              Subjects <span>(optional, choose multiple)</span>
+              <small>
+                {form.subjectIds.length > 0
+                  ? `${form.subjectIds.length} selected`
+                  : "Select subjects"}
+              </small>
+            </summary>
+            <div aria-label="Subjects to teach" className="admin-subject-options" role="group">
+              {subjects.map((item) => (
+                <label className="admin-check" key={item.id}>
+                  <input
+                    checked={form.subjectIds.includes(item.id)}
+                    onChange={() => toggleSubject(item.id)}
+                    type="checkbox"
+                  />
+                  {item.name}
+                </label>
+              ))}
+              {subjects.length === 0 && (
+                <p className="admin-announcement-empty">
+                  {subjectsError ? "Subjects are unavailable." : "No subjects available yet."}
+                </p>
+              )}
+            </div>
+          </details>
+          {subjectsError && (
+            <p className="admin-announcement-error" role="alert">
+              {subjectsError}{" "}
+              <button className="admin-text-link" onClick={loadStaff} type="button">
+                Try again
+              </button>
+            </p>
+          )}
           <fieldset className="admin-class-picker">
             <legend>Classes to handle <span>(optional, choose multiple)</span></legend>
             {classes.map((item) => (

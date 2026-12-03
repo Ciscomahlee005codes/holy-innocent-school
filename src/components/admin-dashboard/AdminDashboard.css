@@ -135,6 +135,15 @@
 .admin-class-picker .admin-check { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem; border: 1px solid #edf0ec; background: #fafbf9; font-size: 0.72rem; font-weight: 500; cursor: pointer; }
 .admin-class-picker .admin-check:has(input:checked) { border-color: #cad9ca; color: var(--admin-green); background: #edf4ed; }
 .admin-class-picker input { width: 15px; height: 15px; accent-color: var(--admin-green); }
+.admin-subject-picker { grid-column: 1 / -1; min-width: 0; }
+.admin-subject-picker > summary { display: flex; align-items: center; gap: 0.35rem; padding: 0.65rem 0.7rem; border: 1px solid #dfe5df; color: #46534b; background: white; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+.admin-subject-picker > summary span { color: #8b948e; font-weight: 400; }
+.admin-subject-picker > summary small { margin-left: auto; color: #68746d; font-size: 0.65rem; font-weight: 500; }
+.admin-subject-picker[open] > summary { border-color: #cad9ca; }
+.admin-subject-picker .admin-subject-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.35rem; max-height: 220px; overflow-y: auto; padding: 0.7rem; border: 1px solid #dfe5df; border-top: 0; background: white; }
+.admin-subject-picker .admin-check { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem; border: 1px solid #edf0ec; background: #fafbf9; font-size: 0.72rem; font-weight: 500; cursor: pointer; }
+.admin-subject-picker .admin-check:has(input:checked) { border-color: #cad9ca; color: var(--admin-green); background: #edf4ed; }
+.admin-subject-picker input { width: 15px; height: 15px; accent-color: var(--admin-green); }
 .admin-academics-page .admin-announcement-empty { padding: 0.85rem; border: 1px dashed #dfe5df; background: #fafbf9; }
 .admin-table-scroll { width: 100%; overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.68rem; }
@@ -553,6 +562,7 @@
   .admin-staff-edit-form .admin-form-actions { grid-column: auto; }
   .admin-announcement-body { grid-column: auto; }
   .admin-class-picker { grid-column: auto; }
+  .admin-subject-picker { grid-column: auto; }
   .admin-photo-field { align-items: flex-start; flex-direction: column; }
   .admin-image-field { align-items: flex-start; flex-direction: column; }
   .admin-image-preview { width: 100%; flex-basis: auto; aspect-ratio: 16 / 9; }
