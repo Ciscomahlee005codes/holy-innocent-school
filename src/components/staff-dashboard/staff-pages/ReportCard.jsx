@@ -9,8 +9,9 @@ import "./ReportCard.css";
 // rows:     [{ subject, ca, exam, total, grade, classAverage }]
 // summary:  { totalMarks, average, grade, position, classSize } or null
 // missingSubjects: ["Physics", ...] subjects with no approved result yet
+// promotionDecision: policy-derived term standing, or a pending/review status
 
-const SCHOOL_NAME = "Holy Innocents Secondary School";
+const SCHOOL_NAME = "Holy Innocents Group of Schools";
 
 function getInitials(name) {
   const parts = (name || "?").trim().split(/\s+/).filter(Boolean);
@@ -23,7 +24,15 @@ export function ordinal(n) {
   return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th"}`;
 }
 
-export default function ReportCard({ student, termLabel, session, rows, summary, missingSubjects = [] }) {
+export default function ReportCard({
+  student,
+  termLabel,
+  session,
+  rows,
+  summary,
+  missingSubjects = [],
+  promotionDecision,
+}) {
   const generatedOn = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric" }).format(
     new Date()
   );
@@ -114,9 +123,29 @@ export default function ReportCard({ student, termLabel, session, rows, summary,
 
       {missingSubjects.length > 0 && (
         <p className="rc-incomplete">
-          Not yet available (awaiting approval): {missingSubjects.join(", ")}. Position in class is shown once every
-          subject is approved.
+          Not yet available (awaiting approval or score): {missingSubjects.join(", ")}. Position in class is shown
+          once every subject is approved.
         </p>
+      )}
+
+      {promotionDecision && (
+        <section
+          aria-label="Term academic standing"
+          className={`rc-standing rc-standing-${promotionDecision.status}`}
+        >
+          <div className="rc-standing-heading">
+            <h3>Term academic standing</h3>
+            <strong>{promotionDecision.label}</strong>
+          </div>
+          {promotionDecision.passed != null && promotionDecision.failed != null && (
+            <p className="rc-standing-counts">
+              Passed {promotionDecision.passed} · Failed {promotionDecision.failed}
+              {promotionDecision.totalSubjects != null ? ` · ${promotionDecision.totalSubjects} subjects` : ""}
+              {promotionDecision.passMark != null ? ` · Pass mark ${promotionDecision.passMark}%` : ""}
+            </p>
+          )}
+          <p>{promotionDecision.detail}</p>
+        </section>
       )}
 
       <footer className="rc-footer">

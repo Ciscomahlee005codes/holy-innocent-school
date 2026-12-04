@@ -39,6 +39,18 @@
 
 .rc-incomplete { margin: 1rem 0 0; padding: 0.7rem 0.9rem; border-left: 3px solid #b78b3f; color: #5d4a22; background: #f8f4e9; font-size: 0.8rem; }
 
+.rc-standing { margin-top: 1rem; padding: 0.9rem 1rem; border-left: 4px solid #68746d; color: #344239; background: #f3f6f2; }
+.rc-standing-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.rc-standing h3 { margin: 0; color: #173c30; font: 700 1rem/1.3 Georgia, serif; }
+.rc-standing-heading strong { color: #173c30; font-size: 0.82rem; }
+.rc-standing p { margin: 0.45rem 0 0; font-size: 0.8rem; }
+.rc-standing .rc-standing-counts { color: #55645b; font-size: 0.74rem; font-weight: 700; }
+.rc-standing-promoted { border-color: #3e7650; background: #edf5ee; }
+.rc-standing-repeat, .rc-standing-disciplinary-review { border-color: #a4483d; background: #fbf0ee; }
+.rc-standing-repeat .rc-standing-heading strong, .rc-standing-disciplinary-review .rc-standing-heading strong { color: #913c32; }
+.rc-standing-final-year-review { border-color: #94733b; background: #f8f4e9; }
+.rc-standing-final-year-review .rc-standing-heading strong { color: #816a3d; }
+
 .rc-footer { margin-top: 1.5rem; color: #55645b; font-size: 0.75rem; }
 .rc-footer p { margin: 0; }
 .rc-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2.6rem; }

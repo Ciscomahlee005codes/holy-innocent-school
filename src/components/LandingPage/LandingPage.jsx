@@ -6,31 +6,41 @@ import SchoolLogo from "../SchoolLogo.jsx";
 import learningTogetherImage from "../../assets/Holy-inn-image2.jpeg";
 import curiosityImage from "../../assets/Holy-inn-image1.jpeg";
 import communityImage from "../../assets/Holy-inn-image3.jpeg";
-import schoolImage from "../../assets/Holy-inn-image6.jpeg";
+import proprietorImage from "../../assets/Principal.jpeg";
 
 const NAV = [
-  { href: "#lp-about", label: "Our school" },
-  { href: "#lp-learning", label: "Learning" },
+  { href: "#lp-vision", label: "Vision & mission" },
+  { href: "#lp-about", label: "About us" },
   { href: "#lp-community", label: "School life" },
-  { href: "#lp-announcements", label: "Events & notices" },
+  { href: "#lp-proprietor", label: "Proprietor" },
+  { href: "#lp-announcements", label: "Events" },
   { href: "#lp-contact", label: "Visit us" },
 ];
 
-const PILLARS = [
+const COMMITMENTS = [
   {
-    number: "01",
-    title: "A love of learning",
-    text: "Curiosity, effort and good teaching help every learner build strong foundations for the future.",
+    title: "Faith and spiritual formation",
+    text: "Rooted in Christ and the teachings of the Catholic Church, we nurture faith through daily practice and our weekly Friday Holy Mass, with the guidance of our priests and seminarians.",
   },
   {
-    number: "02",
-    title: "Character for life",
-    text: "We value kindness, responsibility and respect—in the classroom and in the wider community.",
+    title: "Academic excellence",
+    text: "Across Pre-Nursery, Nursery, Primary and Secondary, effective teaching encourages critical thinking, creativity, communication and problem-solving—not simply passing examinations.",
   },
   {
-    number: "03",
-    title: "Room to flourish",
-    text: "School is more than lessons. It is a place to discover interests, build confidence and make friends.",
+    title: "Moral discipline",
+    text: "We cultivate honesty, obedience, respect, responsibility, punctuality, kindness and self-discipline, giving character formation the same importance as academic achievement.",
+  },
+  {
+    title: "Physical development",
+    text: "Sports and recreation build fitness, teamwork and sportsmanship, with opportunities including football, badminton, volleyball, table tennis and chess.",
+  },
+  {
+    title: "Leadership and creativity",
+    text: "Clubs and extracurricular activities help students discover their talents, find their voice and grow in confidence. Our Word Builders Club develops reading, public speaking and communication.",
+  },
+  {
+    title: "A safe, nurturing environment",
+    text: "A secured, gated campus, round-the-clock security oversight, clean sanitary facilities and an on-site canteen support students’ safety, dignity and wellbeing.",
   },
 ];
 
@@ -113,11 +123,11 @@ export default function LandingPage({ loginHref = "/login" }) {
 
       <header className="lp-header">
         <div className="lp-wrap lp-header-row">
-          <a className="lp-brand" href="#lp-top" onClick={closeMenu} aria-label="Holy Innocents Secondary School home">
+          <a className="lp-brand" href="#lp-top" onClick={closeMenu} aria-label="Holy Innocents Group of Schools home">
             <SchoolLogo className="lp-brand-logo" />
             <span className="lp-brand-name">
               Holy Innocents
-              <small>Secondary School · Amagunze</small>
+              <small>Group of Schools · Amagunze</small>
             </span>
           </a>
           <button
@@ -148,13 +158,13 @@ export default function LandingPage({ loginHref = "/login" }) {
           <div className="lp-hero-photo" role="img" aria-label="Students learning together at school" />
           <div className="lp-hero-shade" />
           <div className="lp-wrap lp-hero-content">
-            <p className="lp-eyebrow"><span /> Welcome to Holy Innocents</p>
-            <h1 id="lp-hero-title">A place to learn,<br />grow <em>and belong.</em></h1>
+            <p className="lp-eyebrow"><span /> Holy Innocents Group of Schools, Amagunze</p>
+            <h1 id="lp-hero-title">By Learning<br /><em>We Become Wise.</em></h1>
             <p className="lp-hero-copy">
-              Building bright futures through learning, character and community in Amagunze.
+              Forming Minds, Building Character, Inspiring Excellence and Nurturing Faith.
             </p>
             <div className="lp-cta-row">
-              <a className="lp-btn lp-btn-gold" href="#lp-about">
+              <a className="lp-btn lp-btn-gold" href="#lp-vision">
                 Discover our school <span aria-hidden="true">→</span>
               </a>
               <a className="lp-hero-link" href="#lp-contact">
@@ -168,49 +178,116 @@ export default function LandingPage({ loginHref = "/login" }) {
           </div>
         </section>
 
-        <section className="lp-intro" id="lp-about">
-          <div className="lp-wrap lp-intro-grid">
-            <div className="lp-intro-label">
-              <span className="lp-section-kicker">Our school</span>
-              <img
-                className="lp-intro-school-image"
-                src={schoolImage}
-                alt="Students gathered outside Holy Innocents Secondary School"
-                loading="lazy"
-              />
-              <span className="lp-ornament" aria-hidden="true">✳</span>
+        <section className="lp-vision" id="lp-vision" aria-labelledby="lp-vision-title">
+          <div className="lp-wrap">
+            <div className="lp-section-heading">
+              <div>
+                <span className="lp-section-kicker">Our direction</span>
+                <h2 id="lp-vision-title">A clear purpose for every learner.</h2>
+              </div>
+              <p>Rooted in Catholic faith, committed to excellence and the growth of the whole child.</p>
             </div>
-            <div className="lp-intro-copy">
-              <h2>Grounded in good values.<br /><em>Ready for what’s next.</em></h2>
-              <p>
-                Holy Innocents Secondary School is part of the Amagunze community.
-                We believe education should nurture the whole person—helping young
-                people gain knowledge, confidence and a sense of responsibility.
-              </p>
-              <a className="lp-text-link" href="#lp-learning">What matters to us <span aria-hidden="true">→</span></a>
+            <div className="lp-vision-grid">
+              <article className="lp-vision-card">
+                <span className="lp-vision-index">01 / Vision</span>
+                <h3>Our Vision Statement</h3>
+                <p>
+                  To be a leading Catholic educational institution distinguished by academic excellence,
+                  strong moral values, sound Christian formation and holistic human development, where
+                  every child is inspired to discover their God-given potential, grow in wisdom, embrace
+                  truth, pursue excellence and become a responsible, compassionate and purposeful leader
+                  in society.
+                </p>
+                <p>
+                  We envision a generation of intellectually equipped, morally upright, spiritually
+                  grounded and socially responsible individuals who will transform their communities and
+                  contribute meaningfully to the Church, the nation and the world.
+                </p>
+              </article>
+              <article className="lp-vision-card lp-vision-card-featured">
+                <span className="lp-vision-index">02 / Mission</span>
+                <h3>Our Mission Statement</h3>
+                <p>
+                  At Holy Innocents Group of Schools, Amagunze, our mission is to provide quality,
+                  inclusive and holistic Catholic education that nurtures the intellectual, spiritual,
+                  moral, emotional, physical and social development of every child, from the formative
+                  years of Pre-Nursery through Nursery, Primary and Secondary education.
+                </p>
+                <p>
+                  Guided by the teachings of Jesus Christ and the values of the Catholic faith, we are
+                  committed to raising children who not only excel academically but also demonstrate
+                  integrity, discipline, humility, compassion, respect, selflessness and reverence for God.
+                </p>
+                <p>
+                  We strive to create a safe, secure, disciplined and stimulating learning environment
+                  where dedicated teachers, Catholic priests, seminarians and other committed educators
+                  work together to inspire curiosity, encourage creativity, develop talents and prepare
+                  our students to meet the challenges of an ever-changing world.
+                </p>
+                <p>
+                  Through sound academic instruction, Christian worship, character formation,
+                  extracurricular activities, leadership opportunities and practical learning
+                  experiences, we empower our students to become independent thinkers, confident
+                  communicators, responsible citizens and courageous ambassadors of truth and goodness.
+                </p>
+                <p>
+                  Above all, we believe that education must go beyond the acquisition of certificates and
+                  the accumulation of knowledge. It must shape the conscience, strengthen the character
+                  and illuminate the soul. We therefore seek to raise a generation that understands that
+                  true greatness is measured not only by what one knows or achieves but also by the
+                  goodness one brings into the lives of others.
+                </p>
+                <p>
+                  At Holy Innocents Group of Schools, we do not merely prepare children for examinations;
+                  we prepare them for life, service, leadership and eternity.
+                </p>
+              </article>
             </div>
           </div>
         </section>
 
-        <section className="lp-values" id="lp-learning">
-          <div className="lp-wrap">
-            <div className="lp-section-heading">
-              <div>
-                <span className="lp-section-kicker">The foundations</span>
-                <h2>Growing into your best self.</h2>
-              </div>
-              <p>A school experience shaped by high hopes, strong values and care for one another.</p>
+        <section className="lp-about" id="lp-about" aria-labelledby="lp-about-title">
+          <div className="lp-wrap lp-about-grid">
+            <div className="lp-about-intro">
+              <span className="lp-section-kicker">About us</span>
+              <h2 id="lp-about-title">Education of the Mind, Formation of the Heart</h2>
+              <p>
+                At Holy Innocents Group of Schools, we believe that a truly educated child is one whose
+                mind has been enlightened, whose character has been refined, whose faith has been nurtured
+                and whose talents have been developed for the service of humanity.
+              </p>
+              <p>
+                Our educational philosophy is founded on the conviction that intellectual excellence
+                without moral discipline is incomplete, just as knowledge without wisdom cannot fulfil
+                its highest purpose.
+              </p>
+              <p>
+                Our motto, “By Learning We Become Wise,” expresses the very heart of our educational
+                mission. We believe that learning should produce more than intelligence; it should
+                produce wisdom, good judgment, sound character and the courage to do what is right.
+              </p>
+              <p>
+                We therefore place equal importance on academic achievement, spiritual growth, moral
+                discipline, physical development and social responsibility.
+              </p>
             </div>
-            <div className="lp-values-grid">
-              {PILLARS.map((pillar) => (
-                <article className="lp-value" key={pillar.number}>
-                  <span className="lp-value-number">{pillar.number}</span>
-                  <span className="lp-value-mark" aria-hidden="true">✳</span>
-                  <h3>{pillar.title}</h3>
-                  <p>{pillar.text}</p>
+            <div className="lp-about-commitment">
+              <span className="lp-section-kicker">Our commitment</span>
+              <h2>Holistic development for every child.</h2>
+              <p>
+                Every child is unique, gifted and endowed with the potential to achieve greatness. We
+                provide opportunities and experiences that develop the whole person.
+              </p>
+            </div>
+          </div>
+          <div className="lp-wrap lp-commitment-grid">
+            {COMMITMENTS.map((commitment, index) => (
+                <article className="lp-commitment-card" key={commitment.title}>
+                  <span className="lp-value-number">0{index + 1}</span>
+                  <h3>{commitment.title}</h3>
+                  <p>{commitment.text}</p>
                 </article>
-              ))}
-            </div>
+            ))}
           </div>
         </section>
 
@@ -236,6 +313,49 @@ export default function LandingPage({ loginHref = "/login" }) {
                   </div>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="lp-proprietor" id="lp-proprietor" aria-labelledby="lp-proprietor-title">
+          <div className="lp-wrap lp-proprietor-grid">
+            <img
+              className="lp-proprietor-photo"
+              src={proprietorImage}
+              alt="Very Rev. Fr. Clifford Okwudili Ojukwu"
+              loading="lazy"
+            />
+            <div className="lp-proprietor-copy">
+              <span className="lp-section-kicker">A message from the proprietor</span>
+              <h2 id="lp-proprietor-title">Education is an investment in humanity.</h2>
+              <p>
+                Education is one of the greatest investments we can make in the future of humanity. At
+                Holy Innocents Group of Schools, we recognise that our responsibility extends far beyond
+                the classroom. We are entrusted with the formation of young minds, the nurturing of young
+                hearts and the preparation of future generations who will shape the destiny of our society.
+              </p>
+              <p>
+                Our desire is to raise children who are not only academically competent but also
+                spiritually conscious, morally upright, compassionate and courageous enough to make a
+                positive difference in the world.
+              </p>
+              <p>
+                We believe that every child deserves an opportunity to discover their potential, develop
+                their gifts and grow into the person God created them to be.
+              </p>
+              <p>
+                As we continue this noble mission, we invite parents, guardians and all people of goodwill
+                to partner with us in building a generation whose knowledge is guided by wisdom, whose
+                ambition is governed by integrity and whose lives are inspired by faith.
+              </p>
+              <p>
+                May the Holy Innocents, our heavenly patrons, continue to intercede for our school
+                community and may God bless every child entrusted to our care.
+              </p>
+              <p className="lp-proprietor-signature">
+                <strong>Very Rev. Fr. Clifford Okwudili Ojukwu</strong>
+                <span>Proprietor, Holy Innocents Group of Schools, Amagunze</span>
+              </p>
             </div>
           </div>
         </section>
@@ -304,7 +424,7 @@ export default function LandingPage({ loginHref = "/login" }) {
             <div className="lp-footer-brand">
               <a className="lp-brand" href="#lp-top">
                 <SchoolLogo className="lp-brand-logo" />
-                <span className="lp-brand-name">Holy Innocents<small>Secondary School · Amagunze</small></span>
+                <span className="lp-brand-name">Holy Innocents<small>Group of Schools · Amagunze</small></span>
               </a>
               <p>Helping every student learn, grow and find their way forward.</p>
             </div>
@@ -317,15 +437,16 @@ export default function LandingPage({ loginHref = "/login" }) {
             </div>
             <div className="lp-footer-links">
               <span className="lp-section-kicker">Explore</span>
-              <a href="#lp-about">Our school</a>
-              <a href="#lp-learning">Learning</a>
+              <a href="#lp-vision">Vision & mission</a>
+              <a href="#lp-about">About us</a>
               <a href="#lp-community">School life</a>
-              <a href="#lp-announcements">Events & notices</a>
+              <a href="#lp-proprietor">Proprietor’s message</a>
+              <a href="#lp-announcements">Events</a>
               <a href={loginHref}>Staff portal</a>
             </div>
           </div>
           <div className="lp-footer-bottom">
-            <span>© {new Date().getFullYear()} Holy Innocents Secondary School</span>
+            <span>© {new Date().getFullYear()} Holy Innocents Group of Schools</span>
             <a href="#lp-top">Back to top ↑</a>
           </div>
         </div>

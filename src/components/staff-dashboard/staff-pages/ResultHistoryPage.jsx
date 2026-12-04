@@ -3,7 +3,9 @@ import { useAuth } from "../../../Context/AuthContext.jsx";
 import { supabase } from "../../../lib/supabase.js";
 import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
 import { gradeFor } from "../../../lib/grading.js";
+import { getPromotionDecision } from "../../../lib/promotion.js";
 import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
+import { usePromotionPolicy } from "../../../hooks/usePromotionPolicy.js";
 import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
 import ReportCard, { ordinal } from "./ReportCard.jsx";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
@@ -36,6 +38,9 @@ function buildShareText({ student, className, termLabel, session, report }) {
       lines.push(`Position: ${ordinal(report.summary.position)} of ${report.summary.classSize}`);
     }
   }
+  if (report.promotionDecision) {
+    lines.push("", `Academic standing: ${report.promotionDecision.label}`, report.promotionDecision.detail);
+  }
   if (report.missingSubjects.length > 0) {
     lines.push("", `Not yet available: ${report.missingSubjects.join(", ")}`);
   }
@@ -45,6 +50,7 @@ function buildShareText({ student, className, termLabel, session, report }) {
 export default function ResultHistoryPage({ setPage }) {
   const { user } = useAuth();
   const settings = useSchoolSettings();
+  const promotionPolicy = usePromotionPolicy();
   const { assignments, loading: assignmentsLoading, error: assignmentsError, reload } =
     useTeacherAssignments(user?.id);
 
@@ -218,8 +224,10 @@ export default function ResultHistoryPage({ setPage }) {
       .sort((a, b) => a.subject.localeCompare(b.subject));
 
     const approvedNames = new Set(rows.map((row) => row.subject));
-    const missingSubjects = expectedSubjects.filter((name) => !approvedNames.has(name)).sort();
-    const complete = missingSubjects.length === 0;
+    const missingSheets = expectedSubjects.filter((name) => !approvedNames.has(name));
+    const missingScores = rows.filter((row) => row.total == null).map((row) => row.subject);
+    const missingSubjects = [...new Set([...missingSheets, ...missingScores])].sort();
+    const complete = missingSubjects.length === 0 && rows.length === expectedSubjects.length;
 
     let summary = null;
     const mine = averages.get(studentId);
@@ -237,6 +245,18 @@ export default function ResultHistoryPage({ setPage }) {
 
     return { rows, summary, missingSubjects, complete };
   }, [sheets, studentId, expectedSubjects]);
+
+  const promotionDecision = useMemo(() => {
+    if (!report) return null;
+    return getPromotionDecision({
+      className: selectedClass?.name,
+      rows: report.rows,
+      missingSubjects: report.missingSubjects,
+      expectedSubjectCount: expectedSubjects.length,
+      policy: promotionPolicy.policy,
+      policyError: promotionPolicy.error,
+    });
+  }, [report, selectedClass?.name, expectedSubjects.length, promotionPolicy.policy, promotionPolicy.error]);
 
   /* ---------- Share ---------- */
 
@@ -333,6 +353,7 @@ export default function ResultHistoryPage({ setPage }) {
     cardArea = (
       <ReportCard
         missingSubjects={report.missingSubjects}
+        promotionDecision={promotionDecision}
         rows={report.rows}
         session={selectedTerm.session}
         student={{
