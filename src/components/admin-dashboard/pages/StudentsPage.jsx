@@ -18,6 +18,7 @@ const EMPTY_FORM = {
 // "classes(name)" pulls the class name through the class_id relationship
 const STUDENT_COLUMNS =
   "id, full_name, registration_number, status, class_id, photo_path, created_at, guardian_phone, guardian_email, classes(name)";
+const STUDENT_PAGE_SIZE = 500;
 
 const STATUS_OPTIONS = [
   { value: "active", label: "Active" },
@@ -38,6 +39,28 @@ function getInitials(name) {
 
 function statusLabel(value) {
   return STATUS_OPTIONS.find((option) => option.value === value)?.label ?? value ?? "—";
+}
+
+async function loadAllStudents() {
+  const rows = [];
+  let totalCount = 0;
+
+  for (let offset = 0; ; offset += STUDENT_PAGE_SIZE) {
+    const { data, error, count } = await supabase
+      .from("students")
+      .select(STUDENT_COLUMNS, offset === 0 ? { count: "exact" } : undefined)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + STUDENT_PAGE_SIZE - 1);
+
+    if (error) return { data: null, error, count: null };
+
+    const page = data ?? [];
+    if (offset === 0) totalCount = count ?? page.length;
+    rows.push(...page);
+    if (rows.length >= totalCount || page.length < STUDENT_PAGE_SIZE) break;
+  }
+
+  return { data: rows, error: null, count: totalCount };
 }
 
 // Small round picture for the table: the photo if there is one, otherwise initials
@@ -98,6 +121,9 @@ export default function StudentsPage() {
   const [students, setStudents] = useState([]);
   const [total, setTotal] = useState(0);
   const [classes, setClasses] = useState([]);
+  const [selectedClassId, setSelectedClassId] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [visibleStudentCount, setVisibleStudentCount] = useState(10);
   const [photoUrls, setPhotoUrls] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -129,11 +155,7 @@ export default function StudentsPage() {
     let active = true;
 
     Promise.all([
-      supabase
-        .from("students")
-        .select(STUDENT_COLUMNS, { count: "exact" })
-        .order("created_at", { ascending: false })
-        .limit(50),
+      loadAllStudents(),
       supabase.from("classes").select("id, name").order("sort_order"),
     ]).then(([studentsResult, classesResult]) => {
       if (!active) return;
@@ -238,7 +260,7 @@ export default function StudentsPage() {
     }
 
     setSaving(false);
-    setStudents((list) => [student, ...list].slice(0, 50));
+    setStudents((list) => [student, ...list]);
     setTotal((count) => count + 1);
     loadPhotoUrls([student.photo_path]);
     setNotice(`${student.full_name} has been added.${photoWarning}`);
@@ -348,6 +370,29 @@ export default function StudentsPage() {
   }
 
   const editingPhotoUrl = editing?.photo_path ? photoUrls[editing.photo_path] : null;
+  const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+  const filteredStudents = students.filter((student) => {
+    const matchesClass =
+      selectedClassId === "all" ||
+      (selectedClassId === "unassigned"
+        ? !student.class_id
+        : student.class_id === selectedClassId);
+    const searchableText = [
+      student.full_name,
+      student.registration_number,
+      student.classes?.name,
+      student.guardian_phone,
+      student.guardian_email,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase();
+
+    return matchesClass && (!normalizedSearch || searchableText.includes(normalizedSearch));
+  });
+  const visibleStudents =
+    selectedClassId === "all" ? filteredStudents.slice(0, visibleStudentCount) : filteredStudents;
+  const unassignedCount = students.filter((student) => !student.class_id).length;
 
   return (
     <div className="admin-lower-grid admin-single-page-grid">
@@ -437,13 +482,13 @@ export default function StudentsPage() {
       <section aria-labelledby="admin-students-title" className="admin-panel admin-table-panel" id="students">
         <div className="admin-panel-heading">
           <div>
-            <span className="admin-eyebrow">LATEST ENROLLMENTS</span>
-            <h2 id="admin-students-title">Recent students</h2>
+            <span className="admin-eyebrow">ENROLLMENT</span>
+            <h2 id="admin-students-title">Student directory</h2>
           </div>
           <span className="admin-subtle-badge">{loading ? "Loading…" : `${total} total`}</span>
         </div>
 
-        <div className="admin-table-scroll">
+        <div className="admin-table-scroll admin-student-directory-scroll">
           {error && (
             <p className="admin-announcement-error" role="alert">
               {error}
@@ -454,62 +499,129 @@ export default function StudentsPage() {
             <p className="admin-announcement-empty">No students yet. Add your first student above.</p>
           )}
           {!loading && !error && students.length > 0 && (
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Registration no.</th>
-                  <th>Class</th>
-                  <th>Added</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((student) => {
-                  const name = student.full_name || "Unnamed student";
-                  const className = student.classes?.name;
-                  return (
-                    <tr key={student.id}>
-                      <td>
-                        <span className="admin-student-name">
-                          <Avatar name={name} url={photoUrls[student.photo_path]} />
-                          {name}
-                        </span>
-                      </td>
-                      <td>{student.registration_number}</td>
-                      <td>{className ? <span className="admin-class-pill">{className}</span> : "—"}</td>
-                      <td>{student.created_at ? dateFormat.format(new Date(student.created_at)) : "—"}</td>
-                      <td>
-                        <div className="admin-student-actions">
-                          <button
-                            className="admin-student-view"
-                            onClick={() => setSelectedStudent(student)}
-                            type="button"
-                          >
-                            View
-                          </button>
-                          <button
-                            className="admin-student-view"
-                            onClick={() => openEdit(student)}
-                            type="button"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            className="admin-announcement-delete"
-                            disabled={deletingId === student.id}
-                            onClick={() => handleDelete(student)}
-                            type="button"
-                          >
-                            {deletingId === student.id ? "Deleting…" : "Delete"}
-                          </button>
-                        </div>
-                      </td>
+            <>
+              <div className="admin-student-tools">
+                <label className="admin-student-search">
+                  <span>Search students</span>
+                  <input
+                    onChange={(event) => {
+                      setSearchQuery(event.target.value);
+                      setVisibleStudentCount(10);
+                    }}
+                    placeholder="Search by name, registration no., guardian…"
+                    type="search"
+                    value={searchQuery}
+                  />
+                </label>
+                <div aria-label="Filter students by class" className="admin-filter-tabs" role="group">
+                  <button
+                    aria-pressed={selectedClassId === "all"}
+                    onClick={() => {
+                      setSelectedClassId("all");
+                      setVisibleStudentCount(10);
+                    }}
+                    type="button"
+                  >
+                    All classes <small>{students.length}</small>
+                  </button>
+                  {classes.map((schoolClass) => (
+                    <button
+                      aria-pressed={selectedClassId === schoolClass.id}
+                      key={schoolClass.id}
+                      onClick={() => {
+                        setSelectedClassId(schoolClass.id);
+                        setVisibleStudentCount(10);
+                      }}
+                      type="button"
+                    >
+                      {schoolClass.name}{" "}
+                      <small>{students.filter((student) => student.class_id === schoolClass.id).length}</small>
+                    </button>
+                  ))}
+                  {unassignedCount > 0 && (
+                    <button
+                      aria-pressed={selectedClassId === "unassigned"}
+                      onClick={() => {
+                        setSelectedClassId("unassigned");
+                        setVisibleStudentCount(10);
+                      }}
+                      type="button"
+                    >
+                      Unassigned <small>{unassignedCount}</small>
+                    </button>
+                  )}
+                </div>
+              </div>
+              {filteredStudents.length === 0 ? (
+                <p className="admin-announcement-empty">No students match this class and search.</p>
+              ) : (
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Registration no.</th>
+                      <th>Class</th>
+                      <th>Added</th>
+                      <th>Actions</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody>
+                    {visibleStudents.map((student) => {
+                      const name = student.full_name || "Unnamed student";
+                      const className = student.classes?.name;
+                      return (
+                        <tr key={student.id}>
+                          <td>
+                            <span className="admin-student-name">
+                              <Avatar name={name} url={photoUrls[student.photo_path]} />
+                              {name}
+                            </span>
+                          </td>
+                          <td>{student.registration_number}</td>
+                          <td>{className ? <span className="admin-class-pill">{className}</span> : "—"}</td>
+                          <td>{student.created_at ? dateFormat.format(new Date(student.created_at)) : "—"}</td>
+                          <td>
+                            <div className="admin-student-actions">
+                              <button
+                                className="admin-student-view"
+                                onClick={() => setSelectedStudent(student)}
+                                type="button"
+                              >
+                                View
+                              </button>
+                              <button
+                                className="admin-student-view"
+                                onClick={() => openEdit(student)}
+                                type="button"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="admin-announcement-delete"
+                                disabled={deletingId === student.id}
+                                onClick={() => handleDelete(student)}
+                                type="button"
+                              >
+                                {deletingId === student.id ? "Deleting…" : "Delete"}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+              {selectedClassId === "all" && filteredStudents.length > visibleStudents.length && (
+                <button
+                  className="admin-student-more"
+                  onClick={() => setVisibleStudentCount((count) => count + 10)}
+                  type="button"
+                >
+                  View more students
+                </button>
+              )}
+            </>
           )}
         </div>
         {actionError && (

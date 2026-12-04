@@ -145,11 +145,21 @@
 .admin-subject-picker .admin-check:has(input:checked) { border-color: #cad9ca; color: var(--admin-green); background: #edf4ed; }
 .admin-subject-picker input { width: 15px; height: 15px; accent-color: var(--admin-green); }
 .admin-academics-page .admin-announcement-empty { padding: 0.85rem; border: 1px dashed #dfe5df; background: #fafbf9; }
-.admin-table-scroll { width: 100%; overflow-x: auto; }
+.admin-table-scroll { width: 100%; min-width: 0; overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.68rem; }
 .admin-table th { padding: 0.6rem 0.55rem; border-block: 1px solid var(--admin-line); color: #858f88; background: #fafbf9; font-size: 0.6rem; font-weight: 700; white-space: nowrap; }
 .admin-table td { padding: 0.65rem 0.55rem; border-bottom: 1px solid #eef0ec; color: #68746d; white-space: nowrap; }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
+.admin-student-tools { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+.admin-student-search { display: grid; width: min(100%, 440px); gap: 0.3rem; color: #46534b; font-size: 0.72rem; font-weight: 700; }
+.admin-student-search input { width: 100%; min-width: 0; min-height: 40px; padding: 0.55rem 0.7rem; border: 1px solid #dfe5df; border-radius: 4px; color: var(--admin-ink); background: white; font: inherit; }
+.admin-student-search input::placeholder { color: #929b94; font-weight: 400; }
+.admin-student-tools .admin-filter-tabs { margin: 0; }
+.admin-student-tools .admin-filter-tabs button small { margin-left: 0.25rem; opacity: 0.75; font-size: 0.68rem; }
+.admin-student-directory-scroll { max-width: 100%; }
+.admin-student-directory-scroll .admin-table { min-width: 720px; }
+.admin-student-more { display: block; min-height: 40px; margin: 0.8rem auto 0; padding: 0.55rem 1rem; border: 1px solid #dce9dc; border-radius: 4px; color: #315940; background: #f7faf6; font-size: 0.78rem; font-weight: 700; }
+.admin-student-more:hover { border-color: #bac9bb; background: #edf4ed; }
 .admin-student-actions { display: flex; align-items: center; gap: 0.4rem; }
 .admin-student-view { padding: 0.35rem 0.55rem; border: 1px solid #dce9dc; color: #315940; background: white; font-size: 0.65rem; }
 .admin-student-view:hover { background: #edf4ed; }
@@ -552,6 +562,10 @@
   .admin-stat-card > strong { font-size: 1.45rem; }
   .admin-stat-icon { top: 0.6rem; right: 0.6rem; width: 25px; height: 25px; }
   .admin-panel { padding: 0.85rem; }
+  .admin-student-search { width: 100%; }
+  .admin-student-tools .admin-filter-tabs { gap: 0.35rem; }
+  .admin-student-tools .admin-filter-tabs button { padding: 0.4rem 0.65rem; font-size: 0.72rem; }
+  .admin-student-directory-scroll .admin-table { min-width: 680px; }
   .admin-chart { gap: 0.25rem; }
   .admin-chart-value { font-size: 0.49rem; }
   .admin-chart-label { font-size: 0.52rem; }
