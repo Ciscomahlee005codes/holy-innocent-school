@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import { TERM_LABELS, shortSession, useSchoolSettings } from "../../hooks/useSchoolSettings.js";
 import SchoolLogo from "../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../lib/school.js";
 import AcademicsPage from "./pages/AcademicsPage";
 import AnnouncementsPage from "./pages/AnnouncementsPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -107,9 +108,9 @@ export default function AdminDashboard() {
       <aside className={navOpen ? "admin-sidebar admin-sidebar-open" : "admin-sidebar"} id="admin-sidebar">
         <a className="admin-brand" href="/">
           <SchoolLogo className="admin-brand-logo" />
-          <span>Holy Innocents<small>ADMIN PORTAL</small></span>
+          <span>{SCHOOL_NAME}<small>ADMIN PORTAL</small></span>
         </a>
-        <div className="admin-school-label">SECONDARY SCHOOL · AMAGUNZE</div>
+        <div className="admin-school-label">{SCHOOL_NAME.toUpperCase()}</div>
         <nav aria-label="Admin dashboard navigation" className="admin-nav">
           {NAV_GROUPS.map((group) => (
             <section className="admin-nav-group" key={group.label}>
@@ -213,7 +214,7 @@ export default function AdminDashboard() {
 
         <div className="admin-content">
           {PAGES[activeSection]}
-          <footer className="admin-footer">Holy Innocents Secondary School · Live Supabase data</footer>
+          <footer className="admin-footer">{SCHOOL_NAME} · Live Supabase data</footer>
         </div>
       </main>
     </div>

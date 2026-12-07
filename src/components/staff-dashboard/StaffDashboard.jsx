@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import SchoolLogo from "../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../lib/school.js";
 import "./StaffDashboard.css";
 import DashboardPage from "./staff-pages/DashboardPage";
 import StudentsPage from "./staff-pages/StudentsPage";
@@ -286,7 +287,7 @@ export default function StaffDashboard() {
       const total = getTotal(scores, selectedStudent.id, subject);
       return `${subject}: ${total}/100 (${getGrade(total)})`;
     });
-    const message = `Result for ${selectedStudent.name} (${selectedStudent.className})\n${lines.join("\n")}\n\nHoly Innocents Secondary School`;
+    const message = `Result for ${selectedStudent.name} (${selectedStudent.className})\n${lines.join("\n")}\n\n${SCHOOL_NAME}`;
     const url =
       method === "email"
         ? `mailto:${selectedStudent.email}?subject=${encodeURIComponent("Student result")}&body=${encodeURIComponent(message)}`
@@ -344,7 +345,7 @@ export default function StaffDashboard() {
         <button className="sd-mobile-overlay" type="button" aria-label="Close navigation menu" onClick={() => setNavOpen(false)} />
       )}
       <aside className={navOpen ? "sd-sidebar sd-mobile-open" : "sd-sidebar"} id="sd-sidebar">
-        <a className="sd-brand" href="/"><SchoolLogo className="sd-brand-logo" /><span>Holy Innocents<small>SCHOOL PORTAL</small></span></a>
+        <a className="sd-brand" href="/"><SchoolLogo className="sd-brand-logo" /><span>{SCHOOL_NAME}<small>SCHOOL PORTAL</small></span></a>
         <nav className="sd-nav" aria-label="Staff dashboard">
           {NAV_GROUPS.map((group) => (
             <section className="sd-nav-group" key={group.label}>
@@ -394,7 +395,7 @@ export default function StaffDashboard() {
           >
             <span className="sd-menu-icon" aria-hidden="true">{navOpen ? "×" : "☰"}</span>
           </button>
-          <div className="sd-mobile-brand"><SchoolLogo className="sd-mobile-brand-logo" /><span>Holy Innocents<small>School Portal</small></span></div>
+          <div className="sd-mobile-brand"><SchoolLogo className="sd-mobile-brand-logo" /><span>{SCHOOL_NAME}<small>School Portal</small></span></div>
           <div className="sd-breadcrumb">School Portal <span>/</span> <strong>{PAGE_TITLES[page]}</strong></div>
           <button
             aria-label="View my profile"
@@ -408,7 +409,7 @@ export default function StaffDashboard() {
         </header>
         <div className="sd-page-content">
           <div className="sd-page-title">
-            <div><span className="sd-kicker">HOLY INNOCENTS SECONDARY SCHOOL</span><h1>{PAGE_TITLES[page]}</h1></div>
+            <div><span className="sd-kicker">{SCHOOL_NAME.toUpperCase()}</span><h1>{PAGE_TITLES[page]}</h1></div>
           </div>
 
           {notice && <p className="sd-toast" role="status">{notice}<button aria-label="Dismiss notification" onClick={() => setNotice("")}>×</button></p>}

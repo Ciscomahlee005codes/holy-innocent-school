@@ -1,5 +1,6 @@
 import { CA_MAX, EXAM_MAX, GRADE_KEY } from "../../../lib/grading.js";
 import SchoolLogo from "../../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../../lib/school.js";
 import "./ReportCard.css";
 
 // A printable report card. It only displays what it is given, so the staff pages
@@ -10,8 +11,6 @@ import "./ReportCard.css";
 // summary:  { totalMarks, average, grade, position, classSize } or null
 // missingSubjects: ["Physics", ...] subjects with no approved result yet
 // promotionDecision: policy-derived term standing, or a pending/review status
-
-const SCHOOL_NAME = "Holy Innocents Group of Schools";
 
 function getInitials(name) {
   const parts = (name || "?").trim().split(/\s+/).filter(Boolean);

@@ -7,6 +7,7 @@ import { getPromotionDecision } from "../../../lib/promotion.js";
 import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
 import { usePromotionPolicy } from "../../../hooks/usePromotionPolicy.js";
 import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
+import { SCHOOL_NAME } from "../../../lib/school.js";
 import ReportCard, { ordinal } from "./ReportCard.jsx";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
 
@@ -26,7 +27,7 @@ function whatsappNumber(raw) {
 
 function buildShareText({ student, className, termLabel, session, report }) {
   const lines = [
-    "Holy Innocents Secondary School",
+    SCHOOL_NAME,
     `${termLabel}, ${session} result`,
     `Student: ${student.full_name}${className ? ` (${className})` : ""}`,
     "",

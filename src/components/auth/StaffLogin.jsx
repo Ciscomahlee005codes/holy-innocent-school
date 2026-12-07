@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import SchoolLogo from "../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../lib/school.js";
 import "./StaffLogin.css";
 
 // Same message whether the email or the password was wrong, so nobody can probe which emails exist
@@ -119,12 +120,12 @@ export default function StaffLogin() {
 
   return (
     <main className="staff-login">
-      <section className="staff-login-visual" aria-label="Holy Innocents Secondary School">
+      <section className="staff-login-visual" aria-label={SCHOOL_NAME}>
         <Link className="staff-login-brand" to="/">
         <SchoolLogo className="staff-login-brand-logo" />
           <span>
-            Holy Innocents
-            <small>Secondary School · Amagunze</small>
+            {SCHOOL_NAME}
+            <small>Staff Portal</small>
           </span>
         </Link>
         <div className="staff-login-quote">
@@ -138,7 +139,7 @@ export default function StaffLogin() {
       <section className="staff-login-panel">
         <Link className="staff-login-back" to="/">← Back to school website</Link>
         <div className="staff-login-form-wrap">
-          <SchoolLogo alt="Holy Innocents Secondary School" className="staff-login-form-logo" />
+          <SchoolLogo alt={SCHOOL_NAME} className="staff-login-form-logo" />
           <p className="staff-login-kicker">Welcome back</p>
           <h2>Sign in to your account</h2>
           <p className="staff-login-intro">
@@ -206,7 +207,7 @@ export default function StaffLogin() {
             Need help accessing the portal? Please contact the school office.
           </p>
         </div>
-        <p className="staff-login-copyright">© {new Date().getFullYear()} Holy Innocents Secondary School</p>
+        <p className="staff-login-copyright">© {new Date().getFullYear()} {SCHOOL_NAME}</p>
       </section>
     </main>
   );

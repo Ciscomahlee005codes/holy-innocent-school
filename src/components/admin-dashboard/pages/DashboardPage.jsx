@@ -5,6 +5,7 @@ import { supabase } from "../../../lib/supabase.js";
 import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
 import { useAuth } from "../../../Context/AuthContext.jsx";
 import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
+import { SCHOOL_NAME } from "../../../lib/school.js";
 
 const STATUS_LABELS = { active: "Active", on_leave: "On leave", inactive: "Inactive", invited: "Invited" };
 const STATUS_CLASS = {
@@ -133,7 +134,7 @@ export default function DashboardPage() {
           </p>
           <h1>School overview</h1>
           <span>
-            {settings ? `${TERM_LABELS[settings.term]} · ${settings.session}` : "Holy Innocents Secondary School"}
+            {settings ? `${TERM_LABELS[settings.term]} · ${settings.session}` : SCHOOL_NAME}
           </span>
         </div>
         <SchoolLogo className="admin-welcome-mark" />

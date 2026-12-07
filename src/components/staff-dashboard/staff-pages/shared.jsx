@@ -1,5 +1,6 @@
 import { getGrade, getScore, getTotal } from "./results";
 import SchoolLogo from "../../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../../lib/school.js";
 
 export function StudentAvatar({ student, name, className = "" }) {
   const displayName = name || student?.name || student?.full_name || "";
@@ -71,7 +72,7 @@ export function ResultSheet({ student, subjects, scores }) {
     <article className="sd-result-sheet">
       <div className="sd-sheet-heading">
         <SchoolLogo className="sd-sheet-logo" />
-        <div><p>Holy Innocents Secondary School</p><span>Amagunze · Nkanu East · Enugu State</span></div>
+        <div><p>{SCHOOL_NAME}</p><span>Amagunze · Nkanu East · Enugu State</span></div>
       </div>
       <div className="sd-sheet-title"><h3>Student Report</h3><span>First Term · 2026/2027</span></div>
       <div className="sd-student-meta">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "./LandingPage.css";
 import { supabase } from "../../lib/supabase.js";
 import { getAnnouncementImageUrl } from "../../lib/announcementImages.js";
+import { SCHOOL_NAME } from "../../lib/school.js";
 import SchoolLogo from "../SchoolLogo.jsx";
 import learningTogetherImage from "../../assets/Holy-inn-image2.jpeg";
 import curiosityImage from "../../assets/Holy-inn-image1.jpeg";
@@ -123,11 +124,11 @@ export default function LandingPage({ loginHref = "/login" }) {
 
       <header className="lp-header">
         <div className="lp-wrap lp-header-row">
-          <a className="lp-brand" href="#lp-top" onClick={closeMenu} aria-label="Holy Innocents Group of Schools home">
+          <a className="lp-brand" href="#lp-top" onClick={closeMenu} aria-label={`${SCHOOL_NAME} home`}>
             <SchoolLogo className="lp-brand-logo" />
             <span className="lp-brand-name">
-              Holy Innocents
-              <small>Group of Schools · Amagunze</small>
+              {SCHOOL_NAME}
+              <small>Official School Website</small>
             </span>
           </a>
           <button
@@ -158,7 +159,7 @@ export default function LandingPage({ loginHref = "/login" }) {
           <div className="lp-hero-photo" role="img" aria-label="Students learning together at school" />
           <div className="lp-hero-shade" />
           <div className="lp-wrap lp-hero-content">
-            <p className="lp-eyebrow"><span /> Holy Innocents Group of Schools, Amagunze</p>
+            <p className="lp-eyebrow"><span /> {SCHOOL_NAME}</p>
             <h1 id="lp-hero-title">By Learning<br /><em>We Become Wise.</em></h1>
             <p className="lp-hero-copy">
               Forming Minds, Building Character, Inspiring Excellence and Nurturing Faith.
@@ -208,7 +209,7 @@ export default function LandingPage({ loginHref = "/login" }) {
                 <span className="lp-vision-index">02 / Mission</span>
                 <h3>Our Mission Statement</h3>
                 <p>
-                  At Holy Innocents Group of Schools, Amagunze, our mission is to provide quality,
+                  At {SCHOOL_NAME}, our mission is to provide quality,
                   inclusive and holistic Catholic education that nurtures the intellectual, spiritual,
                   moral, emotional, physical and social development of every child, from the formative
                   years of Pre-Nursery through Nursery, Primary and Secondary education.
@@ -238,7 +239,7 @@ export default function LandingPage({ loginHref = "/login" }) {
                   goodness one brings into the lives of others.
                 </p>
                 <p>
-                  At Holy Innocents Group of Schools, we do not merely prepare children for examinations;
+                  At {SCHOOL_NAME}, we do not merely prepare children for examinations;
                   we prepare them for life, service, leadership and eternity.
                 </p>
               </article>
@@ -252,7 +253,7 @@ export default function LandingPage({ loginHref = "/login" }) {
               <span className="lp-section-kicker">About us</span>
               <h2 id="lp-about-title">Education of the Mind, Formation of the Heart</h2>
               <p>
-                At Holy Innocents Group of Schools, we believe that a truly educated child is one whose
+                At {SCHOOL_NAME}, we believe that a truly educated child is one whose
                 mind has been enlightened, whose character has been refined, whose faith has been nurtured
                 and whose talents have been developed for the service of humanity.
               </p>
@@ -329,8 +330,8 @@ export default function LandingPage({ loginHref = "/login" }) {
               <span className="lp-section-kicker">A message from the proprietor</span>
               <h2 id="lp-proprietor-title">Education is an investment in humanity.</h2>
               <p>
-                Education is one of the greatest investments we can make in the future of humanity. At
-                Holy Innocents Group of Schools, we recognise that our responsibility extends far beyond
+                Education is one of the greatest investments we can make in the future of humanity. At {SCHOOL_NAME},
+                we recognise that our responsibility extends far beyond
                 the classroom. We are entrusted with the formation of young minds, the nurturing of young
                 hearts and the preparation of future generations who will shape the destiny of our society.
               </p>
@@ -354,7 +355,7 @@ export default function LandingPage({ loginHref = "/login" }) {
               </p>
               <p className="lp-proprietor-signature">
                 <strong>Very Rev. Fr. Clifford Okwudili Ojukwu</strong>
-                <span>Proprietor, Holy Innocents Group of Schools, Amagunze</span>
+                <span>Proprietor, {SCHOOL_NAME}</span>
               </p>
             </div>
           </div>
@@ -367,7 +368,7 @@ export default function LandingPage({ loginHref = "/login" }) {
                 <span className="lp-section-kicker">From the school</span>
                 <h2 id="lp-announcements-title">Events & announcements.</h2>
               </div>
-              <p>Keep up with the latest news and upcoming dates at Holy Innocents.</p>
+              <p>Keep up with the latest news and upcoming dates at {SCHOOL_NAME}.</p>
             </div>
             {announcementsLoading ? (
               <p className="lp-announcements-empty" role="status">Loading updates…</p>
@@ -424,7 +425,7 @@ export default function LandingPage({ loginHref = "/login" }) {
             <div className="lp-footer-brand">
               <a className="lp-brand" href="#lp-top">
                 <SchoolLogo className="lp-brand-logo" />
-                <span className="lp-brand-name">Holy Innocents<small>Group of Schools · Amagunze</small></span>
+                <span className="lp-brand-name">{SCHOOL_NAME}<small>Official School Website</small></span>
               </a>
               <p>Helping every student learn, grow and find their way forward.</p>
             </div>
@@ -446,7 +447,7 @@ export default function LandingPage({ loginHref = "/login" }) {
             </div>
           </div>
           <div className="lp-footer-bottom">
-            <span>© {new Date().getFullYear()} Holy Innocents Group of Schools</span>
+            <span>© {new Date().getFullYear()} {SCHOOL_NAME}</span>
             <a href="#lp-top">Back to top ↑</a>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../Context/AuthContext.jsx";
 import SchoolLogo from "../SchoolLogo.jsx";
+import { SCHOOL_NAME } from "../../lib/school.js";
 import "./AdminLogin.css";
 
 export default function AdminLogin() {
@@ -37,7 +38,7 @@ export default function AdminLogin() {
       <Link className="admin-login-back" to="/">← School website</Link>
       <section aria-labelledby="admin-login-title" className="admin-login-card">
         <SchoolLogo className="admin-login-crest" />
-        <p className="admin-login-kicker">Holy Innocents Secondary School</p>
+        <p className="admin-login-kicker">{SCHOOL_NAME}</p>
         <h1 id="admin-login-title">Administrator sign in</h1>
         <p className="admin-login-intro">Sign in to manage school records, staff, and announcements.</p>
 

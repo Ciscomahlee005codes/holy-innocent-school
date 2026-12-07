@@ -4,6 +4,7 @@ import { supabase } from "../../../lib/supabase.js";
 import { checkPhoto } from "../../../lib/studentPhotos.js";
 import { getStaffPhotoUrls, removeStaffPhoto, uploadStaffPhoto } from "../../../lib/profilePhotos.js";
 import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
+import { SCHOOL_NAME } from "../../../lib/school.js";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
 
 const PROFILE_COLUMNS = "id, full_name, email, phone, photo_path, staff_number, role, status, subject, created_at";
@@ -281,7 +282,7 @@ export default function ProfilePage() {
           <h4>{displayName}</h4>
           <p>
             {ROLE_LABELS[profile.role] ?? profile.role}
-            {profile.subject ? ` · ${profile.subject}` : ""} · Holy Innocents Secondary School
+            {profile.subject ? ` · ${profile.subject}` : ""} · {SCHOOL_NAME}
           </p>
           <div className="sd-profile-photo-actions">
             <input
