@@ -9,6 +9,9 @@ import curiosityImage from "../../assets/Holy-inn-image1.jpeg";
 import communityImage from "../../assets/Holy-inn-image3.jpeg";
 import proprietorImage from "../../assets/Principal.jpeg";
 
+const ALUMNI_GROUP_URL =
+  "https://chat.whatsapp.com/ItTvHLGkbHM7DEQY5PgQpv?s=cl&p=i&iam=2";
+
 const NAV = [
   { href: "#lp-vision", label: "Vision & mission" },
   { href: "#lp-about", label: "About us" },
@@ -153,6 +156,16 @@ export default function LandingPage({ loginHref = "/login" }) {
           </nav>
         </div>
       </header>
+
+      <a
+        className="lp-alumni-float"
+        href={ALUMNI_GROUP_URL}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Join the Holy Innocent Group of Schools General Alumni WhatsApp group"
+      >
+        Join Alumni Group <span aria-hidden="true">↗</span>
+      </a>
 
       <main id="lp-main">
         <section className="lp-hero" aria-labelledby="lp-hero-title">

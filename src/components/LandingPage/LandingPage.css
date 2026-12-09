@@ -79,6 +79,8 @@
 .lp-cta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1.7rem; }
 .lp .lp-btn-gold { color: var(--lp-green-deep); background: #d7b46f; }
 .lp .lp-btn-gold:hover { background: #e6ca8d; }
+.lp-alumni-float { position: fixed; z-index: 30; top: 50%; right: 1.25rem; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.9rem 1.15rem; transform: translateY(-50%); border: 1px solid #8eea9b; border-radius: 999px; color: #123b22; background: #8eea9b; box-shadow: 0 8px 26px rgba(34, 168, 77, 0.38); font-size: 0.85rem; font-weight: 700; text-decoration: none; transition: background 160ms ease, box-shadow 160ms ease; }
+.lp-alumni-float:hover { color: #123b22; background: #a4f2ae; box-shadow: 0 10px 30px rgba(34, 168, 77, 0.48); }
 .lp-hero-link { color: white; font-size: 0.88rem; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.55); padding-bottom: 0.25rem; }
 .lp-hero-link:hover { color: #e6ca8d; }
 .lp-hero-caption { position: absolute; right: max(1.75rem, calc((100% - 1180px) / 2)); bottom: 2.25rem; display: flex; align-items: center; gap: 0.75rem; color: rgba(255, 255, 255, 0.78); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -207,6 +209,7 @@
 
 @media (max-width: 560px) {
   .lp-wrap { width: calc(100% - 2rem); }
+  .lp-alumni-float { top: auto; right: 0.75rem; bottom: 1rem; padding: 0.75rem 1rem; transform: none; font-size: 0.8rem; }
   .lp-topline { font-size: 0.67rem; }
   .lp-topline-inner { min-height: 34px; }
   .lp-header-row { min-height: 70px; }
