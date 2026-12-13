@@ -14,6 +14,11 @@ function isHeicPhoto(file) {
   return HEIC_TYPES.includes(file.type.toLowerCase()) || /\.(heic|heif)$/i.test(file.name);
 }
 
+async function convertHeicPhoto(file) {
+  const { convertHeic } = await import("@keeratita/heic-converter");
+  return convertHeic(file, { to: "jpeg", quality: 0.9 });
+}
+
 // Returns a message if the file can't be used, or "" if it's fine
 export function checkPhoto(file) {
   if (!ALLOWED_TYPES.includes(file.type) && !isHeicPhoto(file)) {
@@ -23,15 +28,13 @@ export function checkPhoto(file) {
   return "";
 }
 
+export function getPhotoPreview(file) {
+  return isHeicPhoto(file) ? convertHeicPhoto(file) : Promise.resolve(file);
+}
+
 // Shrinks the photo and converts it to JPEG (usually 50 to 150 KB)
 export async function compressPhoto(file) {
-  let source = file;
-  if (isHeicPhoto(file)) {
-    const { default: convertHeic } = await import("heic2any");
-    const converted = await convertHeic({ blob: file, toType: "image/jpeg", quality: 0.9 });
-    source = Array.isArray(converted) ? converted[0] : converted;
-  }
-
+  const source = isHeicPhoto(file) ? await convertHeicPhoto(file) : file;
   const bitmap = await createImageBitmap(source);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import {
   checkPhoto,
+  getPhotoPreview,
   getStudentPhotoUrls,
   removeStudentPhotos,
   uploadStudentPhoto,
@@ -71,19 +72,36 @@ function Avatar({ name, url }) {
 
 // Photo picker used by both the "Add a student" form and the Edit dialog
 function PhotoField({ name, file, currentUrl, canRemove, onPick, onRemove }) {
-  const [previewUrl, setPreviewUrl] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return undefined;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
+    if (!file) return undefined;
+
+    let active = true;
+    let url;
+    getPhotoPreview(file)
+      .then((previewBlob) => {
+        if (active) {
+          url = URL.createObjectURL(previewBlob);
+          setPreview({ file, url, error: false });
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          console.error("Could not preview student photo:", error);
+          setPreview({ file, url: null, error: true });
+        }
+      });
+
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [file]);
 
-  const shown = previewUrl || currentUrl;
+  const currentPreview = preview?.file === file ? preview : null;
+  const shown = currentPreview?.url || currentUrl;
+  const previewError = currentPreview?.error;
 
   function handleChange(event) {
     const picked = event.target.files?.[0];
@@ -104,7 +122,7 @@ function PhotoField({ name, file, currentUrl, canRemove, onPick, onRemove }) {
           <label className="admin-photo-choose">
             {shown ? "Change photo" : "Choose photo"}
             <input
-              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+              accept="image/*,.heic,.heif"
               onChange={handleChange}
               type="file"
             />
@@ -115,7 +133,11 @@ function PhotoField({ name, file, currentUrl, canRemove, onPick, onRemove }) {
             </button>
           )}
         </div>
-        <small>JPG, PNG, WebP or HEIC. It is resized automatically.</small>
+        <small>
+          {previewError
+            ? "Could not read this photo. Try a different file."
+            : "JPG, PNG, WebP or HEIC. It is resized automatically."}
+        </small>
       </div>
     </div>
   );
