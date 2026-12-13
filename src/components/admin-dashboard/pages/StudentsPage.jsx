@@ -103,7 +103,11 @@ function PhotoField({ name, file, currentUrl, canRemove, onPick, onRemove }) {
         <div className="admin-photo-buttons">
           <label className="admin-photo-choose">
             {shown ? "Change photo" : "Choose photo"}
-            <input accept="image/jpeg,image/png,image/webp" onChange={handleChange} type="file" />
+            <input
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+              onChange={handleChange}
+              type="file"
+            />
           </label>
           {(file || canRemove) && (
             <button className="admin-photo-remove" onClick={onRemove} type="button">
@@ -111,7 +115,7 @@ function PhotoField({ name, file, currentUrl, canRemove, onPick, onRemove }) {
             </button>
           )}
         </div>
-        <small>JPG, PNG or WebP. It is resized automatically.</small>
+        <small>JPG, PNG, WebP or HEIC. It is resized automatically.</small>
       </div>
     </div>
   );

@@ -6,19 +6,33 @@ import { supabase } from "./supabase.js";
 export const PHOTO_BUCKET = "student-photos";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const HEIC_TYPES = ["image/heic", "image/heif"];
 const MAX_INPUT_BYTES = 10 * 1024 * 1024; // phone photos can be big; we shrink them below
 const MAX_SIDE = 600; // pixels, plenty for a result sheet or ID card
 
+function isHeicPhoto(file) {
+  return HEIC_TYPES.includes(file.type.toLowerCase()) || /\.(heic|heif)$/i.test(file.name);
+}
+
 // Returns a message if the file can't be used, or "" if it's fine
 export function checkPhoto(file) {
-  if (!ALLOWED_TYPES.includes(file.type)) return "Use a JPG, PNG or WebP photo.";
+  if (!ALLOWED_TYPES.includes(file.type) && !isHeicPhoto(file)) {
+    return "Use a JPG, PNG, WebP or HEIC photo.";
+  }
   if (file.size > MAX_INPUT_BYTES) return "That photo is too large. Choose one under 10 MB.";
   return "";
 }
 
 // Shrinks the photo and converts it to JPEG (usually 50 to 150 KB)
 export async function compressPhoto(file) {
-  const bitmap = await createImageBitmap(file);
+  let source = file;
+  if (isHeicPhoto(file)) {
+    const { default: convertHeic } = await import("heic2any");
+    const converted = await convertHeic({ blob: file, toType: "image/jpeg", quality: 0.9 });
+    source = Array.isArray(converted) ? converted[0] : converted;
+  }
+
+  const bitmap = await createImageBitmap(source);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
