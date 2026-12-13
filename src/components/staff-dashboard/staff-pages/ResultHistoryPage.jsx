@@ -153,7 +153,9 @@ export default function ResultHistoryPage({ setPage }) {
 
     supabase
       .from("results")
-      .select("id, subjects(name), result_scores(student_id, ca_score, exam_score, total)")
+      .select(
+        "id, subjects(name), result_scores(student_id, attendance_score, note_score, test_score, ca_score, exam_score, total)"
+      )
       .eq("class_id", classId)
       .eq("session", selectedTerm.session)
       .eq("term", selectedTerm.term)
@@ -215,7 +217,9 @@ export default function ResultHistoryPage({ setPage }) {
         const totals = scores.map((score) => score.total).filter((total) => total != null).map(Number);
         return {
           subject: sheet.subjects?.name ?? "—",
-          ca: own?.ca_score ?? null,
+          attendance: own?.attendance_score ?? null,
+          note: own?.note_score ?? null,
+          test: own?.test_score ?? null,
           exam: own?.exam_score ?? null,
           total: own?.total ?? null,
           grade: gradeFor(own?.total ?? null),

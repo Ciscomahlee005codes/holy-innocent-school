@@ -1,6 +1,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
-import { CA_MAX, EXAM_MAX, gradeFor } from "../../../lib/grading.js";
+import {
+  ATTENDANCE_MAX,
+  NOTE_MAX,
+  TEST_MAX,
+  EXAM_MAX,
+  gradeFor,
+} from "../../../lib/grading.js";
 import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
 
@@ -52,7 +58,7 @@ export default function SubmittedResultsPage({ setPage }) {
       id, class_id, subject_id, session, term, status, submitted_at, reviewed_at, review_note,
       classes(name, sort_order),
       subjects(name),
-      result_scores(id, ca_score, exam_score, total, students(full_name, registration_number))
+      result_scores(id, attendance_score, note_score, test_score, ca_score, exam_score, total, students(full_name, registration_number))
     `);
 
     if (queryError) {
@@ -256,7 +262,9 @@ export default function SubmittedResultsPage({ setPage }) {
                                     <tr>
                                       <th>Student</th>
                                       <th>Registration no.</th>
-                                      <th>CA / {CA_MAX}</th>
+                                      <th>Attendance / {ATTENDANCE_MAX}</th>
+                                      <th>Note / {NOTE_MAX}</th>
+                                      <th>Test / {TEST_MAX}</th>
                                       <th>Exam / {EXAM_MAX}</th>
                                       <th>Total / 100</th>
                                       <th>Grade</th>
@@ -269,7 +277,9 @@ export default function SubmittedResultsPage({ setPage }) {
                                           <strong>{score.students?.full_name ?? "—"}</strong>
                                         </td>
                                         <td>{score.students?.registration_number ?? "—"}</td>
-                                        <td>{score.ca_score ?? "—"}</td>
+                                        <td>{score.attendance_score ?? "—"}</td>
+                                        <td>{score.note_score ?? "—"}</td>
+                                        <td>{score.test_score ?? "—"}</td>
                                         <td>{score.exam_score ?? "—"}</td>
                                         <td>{score.total ?? "—"}</td>
                                         <td>

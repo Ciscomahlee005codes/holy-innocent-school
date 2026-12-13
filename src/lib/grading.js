@@ -1,8 +1,17 @@
 // The school's scoring rules in ONE place (same limits as the database).
 // Change them here if the school uses a different split or grading scale.
 
-export const CA_MAX = 40; // continuous assessment
+export const ATTENDANCE_MAX = 10;
+export const NOTE_MAX = 10;
+export const TEST_MAX = 20;
+export const CA_MAX = ATTENDANCE_MAX + NOTE_MAX + TEST_MAX;
 export const EXAM_MAX = 60;
+
+export function calculateWeightedTotal({ attendance, note, test, exam }) {
+  const values = [attendance, note, test, exam];
+  if (values.some((value) => value == null)) return null;
+  return Math.round((attendance + note + test + exam) * 100) / 100;
+}
 
 export function gradeFor(total) {
   if (total == null) return "—";

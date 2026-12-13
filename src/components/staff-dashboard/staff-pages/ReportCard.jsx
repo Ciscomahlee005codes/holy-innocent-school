@@ -1,4 +1,10 @@
-import { CA_MAX, EXAM_MAX, GRADE_KEY } from "../../../lib/grading.js";
+import {
+  ATTENDANCE_MAX,
+  NOTE_MAX,
+  TEST_MAX,
+  EXAM_MAX,
+  GRADE_KEY,
+} from "../../../lib/grading.js";
 import SchoolLogo from "../../SchoolLogo.jsx";
 import { SCHOOL_NAME } from "../../../lib/school.js";
 import "./ReportCard.css";
@@ -81,7 +87,9 @@ export default function ReportCard({
         <thead>
           <tr>
             <th scope="col">Subject</th>
-            <th scope="col">CA / {CA_MAX}</th>
+            <th scope="col">Attendance / {ATTENDANCE_MAX}</th>
+            <th scope="col">Note / {NOTE_MAX}</th>
+            <th scope="col">Test / {TEST_MAX}</th>
             <th scope="col">Exam / {EXAM_MAX}</th>
             <th scope="col">Total / 100</th>
             <th scope="col">Grade</th>
@@ -92,7 +100,9 @@ export default function ReportCard({
           {rows.map((row) => (
             <tr key={row.subject}>
               <td>{row.subject}</td>
-              <td>{row.ca ?? "—"}</td>
+              <td>{row.attendance ?? "—"}</td>
+              <td>{row.note ?? "—"}</td>
+              <td>{row.test ?? "—"}</td>
               <td>{row.exam ?? "—"}</td>
               <td>
                 <strong>{row.total ?? "—"}</strong>
@@ -107,12 +117,12 @@ export default function ReportCard({
         {summary && (
           <tfoot>
             <tr>
-              <td colSpan={3}>Total marks</td>
-              <td colSpan={3}>{summary.totalMarks}</td>
+              <td colSpan={4}>Total marks</td>
+              <td colSpan={4}>{summary.totalMarks}</td>
             </tr>
             <tr>
-              <td colSpan={3}>Average</td>
-              <td colSpan={3}>
+              <td colSpan={4}>Average</td>
+              <td colSpan={4}>
                 {summary.average}% · Grade {summary.grade}
               </td>
             </tr>

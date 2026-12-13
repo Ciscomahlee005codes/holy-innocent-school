@@ -2,7 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../Context/AuthContext.jsx";
 import { supabase } from "../../../lib/supabase.js";
 import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
-import { CA_MAX, EXAM_MAX, gradeFor } from "../../../lib/grading.js";
+import {
+  ATTENDANCE_MAX,
+  NOTE_MAX,
+  TEST_MAX,
+  EXAM_MAX,
+  calculateWeightedTotal,
+  gradeFor,
+} from "../../../lib/grading.js";
 import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings.js";
 import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
@@ -61,7 +68,7 @@ export default function EnterResultsPage() {
 
   const [students, setStudents] = useState([]);
   const [sheet, setSheet] = useState(null); // the saved result sheet, or null if none yet
-  const [entries, setEntries] = useState({}); // student id -> { ca, exam } as typed
+  const [entries, setEntries] = useState({}); // student id -> weighted component scores as typed
   const [dirty, setDirty] = useState(false);
   const [sheetLoading, setSheetLoading] = useState(false);
   const [sheetError, setSheetError] = useState("");
@@ -117,7 +124,9 @@ export default function EnterResultsPage() {
         .order("full_name"),
       supabase
         .from("results")
-        .select("id, status, review_note, reviewed_at, submitted_at, result_scores(student_id, ca_score, exam_score)")
+        .select(
+          "id, status, review_note, reviewed_at, submitted_at, result_scores(student_id, attendance_score, note_score, test_score, ca_score, exam_score)"
+        )
         .eq("class_id", classId)
         .eq("subject_id", subjectId)
         .eq("session", session)
@@ -136,7 +145,9 @@ export default function EnterResultsPage() {
       const saved = {};
       (sheetResult.data?.result_scores ?? []).forEach((row) => {
         saved[row.student_id] = {
-          ca: row.ca_score == null ? "" : String(row.ca_score),
+          attendance: row.attendance_score == null ? "" : String(row.attendance_score),
+          note: row.note_score == null ? "" : String(row.note_score),
+          test: row.test_score == null ? "" : String(row.test_score),
           exam: row.exam_score == null ? "" : String(row.exam_score),
         };
       });
@@ -174,7 +185,7 @@ export default function EnterResultsPage() {
   function updateEntry(studentId, field, value) {
     setEntries((current) => ({
       ...current,
-      [studentId]: { ca: "", exam: "", ...current[studentId], [field]: value },
+      [studentId]: { attendance: "", note: "", test: "", exam: "", ...current[studentId], [field]: value },
     }));
     setDirty(true);
     setNotice("");
@@ -192,15 +203,30 @@ export default function EnterResultsPage() {
   }
 
   const rows = students.map((student) => {
-    const entry = entries[student.id] ?? { ca: "", exam: "" };
-    const ca = parseScore(entry.ca, CA_MAX);
+    const entry = entries[student.id] ?? { attendance: "", note: "", test: "", exam: "" };
+    const attendance = parseScore(entry.attendance, ATTENDANCE_MAX);
+    const note = parseScore(entry.note, NOTE_MAX);
+    const test = parseScore(entry.test, TEST_MAX);
     const exam = parseScore(entry.exam, EXAM_MAX);
-    const total = ca.value != null && exam.value != null ? Math.round((ca.value + exam.value) * 100) / 100 : null;
-    return { student, entry, ca, exam, total };
+    const total = calculateWeightedTotal({
+      attendance: attendance.value,
+      note: note.value,
+      test: test.value,
+      exam: exam.value,
+    });
+    return { student, entry, attendance, note, test, exam, total };
   });
 
-  const hasInvalid = rows.some((row) => row.ca.error || row.exam.error);
-  const missingCount = rows.filter((row) => row.ca.value == null || row.exam.value == null).length;
+  const hasInvalid = rows.some(
+    (row) => row.attendance.error || row.note.error || row.test.error || row.exam.error
+  );
+  const missingCount = rows.filter(
+    (row) =>
+      row.attendance.value == null ||
+      row.note.value == null ||
+      row.test.value == null ||
+      row.exam.value == null
+  ).length;
   const scoredCount = rows.length - missingCount;
 
   /* ---------- Saving ---------- */
@@ -237,14 +263,25 @@ export default function EnterResultsPage() {
     const alreadySaved = new Set((sheet?.result_scores ?? []).map((row) => row.student_id));
     const toSave = [];
     const toClear = [];
-    rows.forEach(({ student, ca, exam }) => {
-      if (ca.value == null && exam.value == null) {
+    rows.forEach(({ student, attendance, note, test, exam }) => {
+      if (
+        attendance.value == null &&
+        note.value == null &&
+        test.value == null &&
+        exam.value == null
+      ) {
         if (alreadySaved.has(student.id)) toClear.push(student.id);
       } else {
         toSave.push({
           result_id: sheetId,
           student_id: student.id,
-          ca_score: ca.value,
+          attendance_score: attendance.value,
+          note_score: note.value,
+          test_score: test.value,
+          ca_score:
+            attendance.value == null || note.value == null || test.value == null
+              ? null
+              : attendance.value + note.value + test.value,
           exam_score: exam.value,
         });
       }
@@ -294,7 +331,7 @@ export default function EnterResultsPage() {
     }
     if (missingCount > 0) {
       setSaveError(
-        `Enter both the CA and exam score for every student before submitting (${missingCount} still missing).`
+        `Enter Attendance, Note, Test and Exam scores for every student before submitting (${missingCount} still missing).`
       );
       return;
     }
@@ -353,7 +390,7 @@ export default function EnterResultsPage() {
     <section className="sd-panel sd-page-panel sd-enter-results-page">
       <div className="sd-panel-heading">
         <div>
-          <span className="sd-kicker">Continuous assessment + exam</span>
+          <span className="sd-kicker">Attendance · note · test · exam</span>
           <h3>Enter student results</h3>
         </div>
         {selectedClass && selectedSubject && <span className="sd-demo-pill">{statusLabel}</span>}
@@ -399,8 +436,8 @@ export default function EnterResultsPage() {
               </select>
             </label>
             <p>
-              {settings ? `${TERM_LABELS[term]}, ${session} · ` : ""}CA is out of {CA_MAX} · Exam is out of {EXAM_MAX} ·
-              Total is calculated automatically
+              {settings ? `${TERM_LABELS[term]}, ${session} · ` : ""}
+              Attendance 10% · Note 10% · Test 20% · Exam 60% · Total is calculated automatically
             </p>
           </div>
 
@@ -426,14 +463,16 @@ export default function EnterResultsPage() {
                     <tr>
                       <th>Student</th>
                       <th>Registration no.</th>
-                      <th>CA / {CA_MAX}</th>
+                      <th>Attendance / {ATTENDANCE_MAX}</th>
+                      <th>Note / {NOTE_MAX}</th>
+                      <th>Test / {TEST_MAX}</th>
                       <th>Exam / {EXAM_MAX}</th>
                       <th>Total / 100</th>
                       <th>Grade</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map(({ student, entry, ca, exam, total }) => (
+                    {rows.map(({ student, entry, attendance, note, test, exam, total }) => (
                       <tr key={student.id}>
                         <td>
                           <span className="sd-student-cell">
@@ -444,17 +483,47 @@ export default function EnterResultsPage() {
                         <td>{student.registration_number}</td>
                         <td>
                           <input
-                            aria-invalid={ca.error}
-                            aria-label={`${student.full_name} continuous assessment`}
-                            className={ca.error ? "sd-invalid" : undefined}
+                            aria-invalid={attendance.error}
+                            aria-label={`${student.full_name} attendance score`}
+                            className={attendance.error ? "sd-invalid" : undefined}
                             disabled={!editable || busy}
                             inputMode="decimal"
-                            max={CA_MAX}
+                            max={ATTENDANCE_MAX}
                             min="0"
-                            onChange={(event) => updateEntry(student.id, "ca", event.target.value)}
+                            onChange={(event) => updateEntry(student.id, "attendance", event.target.value)}
                             step="any"
                             type="number"
-                            value={entry.ca}
+                            value={entry.attendance}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            aria-invalid={note.error}
+                            aria-label={`${student.full_name} note score`}
+                            className={note.error ? "sd-invalid" : undefined}
+                            disabled={!editable || busy}
+                            inputMode="decimal"
+                            max={NOTE_MAX}
+                            min="0"
+                            onChange={(event) => updateEntry(student.id, "note", event.target.value)}
+                            step="any"
+                            type="number"
+                            value={entry.note}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            aria-invalid={test.error}
+                            aria-label={`${student.full_name} test score`}
+                            className={test.error ? "sd-invalid" : undefined}
+                            disabled={!editable || busy}
+                            inputMode="decimal"
+                            max={TEST_MAX}
+                            min="0"
+                            onChange={(event) => updateEntry(student.id, "test", event.target.value)}
+                            step="any"
+                            type="number"
+                            value={entry.test}
                           />
                         </td>
                         <td>
@@ -482,7 +551,7 @@ export default function EnterResultsPage() {
                     ))}
                     {students.length === 0 && (
                       <tr>
-                        <td className="sd-table-empty" colSpan="6">
+                        <td className="sd-table-empty" colSpan="8">
                           No students are enrolled in this class yet.
                         </td>
                       </tr>

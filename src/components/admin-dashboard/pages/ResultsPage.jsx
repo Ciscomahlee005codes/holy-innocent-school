@@ -127,7 +127,9 @@ export default function ResultsPage() {
     setScoresById((current) => ({ ...current, [result.id]: { loading: true } }));
     const { data, error: scoresError } = await supabase
       .from("result_scores")
-      .select("id, ca_score, exam_score, total, students(full_name, registration_number, photo_path)")
+      .select(
+        "id, attendance_score, note_score, test_score, ca_score, exam_score, total, students(full_name, registration_number, photo_path)"
+      )
       .eq("result_id", result.id);
 
     if (scoresError) {
@@ -306,7 +308,9 @@ export default function ResultsPage() {
                                     <tr>
                                       <th>Student</th>
                                       <th>Registration no.</th>
-                                      <th>CA (40)</th>
+                                      <th>Attendance (10)</th>
+                                      <th>Note (10)</th>
+                                      <th>Test (20)</th>
                                       <th>Exam (60)</th>
                                       <th>Total</th>
                                       <th>Grade</th>
@@ -330,7 +334,9 @@ export default function ResultsPage() {
                                           </span>
                                         </td>
                                         <td>{row.students?.registration_number ?? "—"}</td>
-                                        <td>{show(row.ca_score)}</td>
+                                        <td>{show(row.attendance_score)}</td>
+                                        <td>{show(row.note_score)}</td>
+                                        <td>{show(row.test_score)}</td>
                                         <td>{show(row.exam_score)}</td>
                                         <td>{show(row.total)}</td>
                                         <td>{gradeFor(row.total)}</td>
