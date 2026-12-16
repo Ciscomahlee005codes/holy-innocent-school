@@ -539,6 +539,9 @@
 .admin-result-summary { margin: 0 0 0.8rem; color: var(--admin-muted); font-size: 0.78rem; }
 .admin-result-note { margin: 0.8rem 0 0; color: var(--admin-muted); font-size: 0.78rem; }
 .admin-result-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.admin-result-score-input { width: 5.2rem; min-width: 0; padding: 0.4rem; border: 1px solid var(--admin-line); border-radius: 2px; color: var(--admin-ink); background: #fff; font: inherit; }
+.admin-result-score-input:focus { outline: 2px solid rgba(183, 139, 63, 0.45); outline-offset: 1px; }
+.admin-result-edit-actions { margin-top: 0.8rem; }
 .admin-secondary-button { padding: 0.65rem 0.9rem; border: 1px solid #eadbd7; color: #984b40; background: #fff; font-size: 0.7rem; font-weight: 700; }
 .admin-secondary-button:hover { background: #fbf2ef; }
 .admin-secondary-button:disabled { cursor: not-allowed; opacity: 0.55; }

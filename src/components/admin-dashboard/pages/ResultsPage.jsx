@@ -1,6 +1,13 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { getStudentPhotoUrls } from "../../../lib/studentPhotos.js";
+import {
+  ATTENDANCE_MAX,
+  EXAM_MAX,
+  NOTE_MAX,
+  TEST_MAX,
+  calculateWeightedTotal,
+} from "../../../lib/grading.js";
 
 const STATUS_TABS = [
   { value: "pending", label: "Awaiting review", badge: "Needs review" },
@@ -15,6 +22,12 @@ const EMPTY_TEXT = {
 };
 
 const TERM_LABELS = { first: "First term", second: "Second term", third: "Third term" };
+const SCORE_FIELDS = [
+  { key: "attendance_score", label: "Attendance", max: ATTENDANCE_MAX },
+  { key: "note_score", label: "Note", max: NOTE_MAX },
+  { key: "test_score", label: "Test", max: TEST_MAX },
+  { key: "exam_score", label: "Exam", max: EXAM_MAX },
+];
 
 // teacher:profiles!submitted_by picks the right link (results points to profiles twice)
 const RESULT_COLUMNS = `
@@ -78,6 +91,8 @@ export default function ResultsPage() {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [studentPhotoUrls, setStudentPhotoUrls] = useState({});
+  const [editingId, setEditingId] = useState(null);
+  const [draftScores, setDraftScores] = useState({});
 
   const requestRef = useRef(0);
 
@@ -110,6 +125,8 @@ export default function ResultsPage() {
   function changeTab(value) {
     setStatusFilter(value);
     setOpenId(null);
+    setEditingId(null);
+    setDraftScores({});
     setActionError("");
     setNotice("");
   }
@@ -117,8 +134,10 @@ export default function ResultsPage() {
   async function toggleOpen(result) {
     if (openId === result.id) {
       setOpenId(null);
+      setEditingId(null);
       return;
     }
+    setEditingId(null);
     setOpenId(result.id);
     setNote(result.review_note ?? "");
     setActionError("");
@@ -142,6 +161,81 @@ export default function ResultsPage() {
     const urls = await getStudentPhotoUrls(rows.map((row) => row.students?.photo_path));
     setStudentPhotoUrls((current) => ({ ...current, ...urls }));
     setScoresById((current) => ({ ...current, [result.id]: { rows } }));
+  }
+
+  function startEditing(result) {
+    const rows = scoresById[result.id]?.rows ?? [];
+    setDraftScores(
+      Object.fromEntries(
+        rows.map((row) => [
+          row.id,
+          Object.fromEntries(
+            SCORE_FIELDS.map(({ key }) => [key, row[key] == null ? "" : String(row[key])])
+          ),
+        ])
+      )
+    );
+    setEditingId(result.id);
+    setActionError("");
+  }
+
+  function updateDraftScore(rowId, field, value) {
+    setDraftScores((current) => ({
+      ...current,
+      [rowId]: { ...current[rowId], [field]: value },
+    }));
+    setActionError("");
+  }
+
+  async function saveApprovedScores(result) {
+    setActionError("");
+    const rows = scoresById[result.id]?.rows ?? [];
+    const updates = [];
+
+    for (const row of rows) {
+      const draft = draftScores[row.id] ?? {};
+      const scores = {};
+      for (const { key, label, max } of SCORE_FIELDS) {
+        const raw = draft[key] ?? "";
+        const value = Number(raw);
+        if (raw === "" || !Number.isFinite(value) || value < 0 || value > max) {
+          setActionError(`${label} scores must be entered from 0 to ${max} for every listed student.`);
+          return;
+        }
+        scores[key] = Math.round(value * 100) / 100;
+      }
+      updates.push({ id: row.id, scores });
+    }
+
+    setBusy(true);
+    try {
+      await Promise.all(
+        updates.map(async ({ id, scores }) => {
+          const { data, error: updateError } = await supabase
+            .from("result_scores")
+            .update(scores)
+            .eq("id", id)
+            .eq("result_id", result.id)
+            .select("id");
+          if (updateError) throw updateError;
+          if (!data?.length) throw new Error("A score row was not updated.");
+        })
+      );
+      setEditingId(null);
+      setDraftScores({});
+      setScoresById((current) => {
+        const next = { ...current };
+        delete next[result.id];
+        return next;
+      });
+      setOpenId(null);
+      setNotice(`Approved results for ${result.classes?.name ?? "the class"} were updated.`);
+      loadResults(statusFilter);
+    } catch (saveError) {
+      console.error("Save approved result edits failed:", saveError);
+      setActionError("Could not save all score changes. Refresh the sheet and check the saved scores.");
+    }
+    setBusy(false);
   }
 
   async function review(result, status) {
@@ -317,7 +411,19 @@ export default function ResultsPage() {
                                     </tr>
                                   </thead>
                                   <tbody>
-                                    {scores.rows.map((row) => (
+                                    {scores.rows.map((row) => {
+                                      const editing = editingId === result.id;
+                                      const draft = draftScores[row.id];
+                                      const editedTotal =
+                                        editing && draft && SCORE_FIELDS.every(({ key }) => draft[key] !== "")
+                                          ? calculateWeightedTotal({
+                                              attendance: Number(draft.attendance_score),
+                                              note: Number(draft.note_score),
+                                              test: Number(draft.test_score),
+                                              exam: Number(draft.exam_score),
+                                            })
+                                          : row.total;
+                                      return (
                                       <tr key={row.id}>
                                         <td>
                                           <span className="admin-student-name">
@@ -334,14 +440,32 @@ export default function ResultsPage() {
                                           </span>
                                         </td>
                                         <td>{row.students?.registration_number ?? "—"}</td>
-                                        <td>{show(row.attendance_score)}</td>
-                                        <td>{show(row.note_score)}</td>
-                                        <td>{show(row.test_score)}</td>
-                                        <td>{show(row.exam_score)}</td>
-                                        <td>{show(row.total)}</td>
-                                        <td>{gradeFor(row.total)}</td>
+                                        {SCORE_FIELDS.map(({ key, label, max }) => (
+                                          <td key={key}>
+                                            {editing ? (
+                                              <input
+                                                aria-label={`${row.students?.full_name ?? "Student"} ${label} score`}
+                                                className="admin-result-score-input"
+                                                disabled={busy}
+                                                max={max}
+                                                min="0"
+                                                onChange={(event) =>
+                                                  updateDraftScore(row.id, key, event.target.value)
+                                                }
+                                                step="any"
+                                                type="number"
+                                                value={draft?.[key] ?? ""}
+                                              />
+                                            ) : (
+                                              show(row[key])
+                                            )}
+                                          </td>
+                                        ))}
+                                        <td>{show(editedTotal)}</td>
+                                        <td>{gradeFor(editedTotal)}</td>
                                       </tr>
-                                    ))}
+                                      );
+                                    })}
                                   </tbody>
                                 </table>
                               </div>
@@ -382,11 +506,54 @@ export default function ResultsPage() {
                                   </button>
                                 </div>
                               </div>
+                            ) : result.status === "approved" && editingId === result.id ? (
+                              <div className="admin-result-edit-actions">
+                                {actionError && (
+                                  <p className="admin-announcement-error" role="alert">
+                                    {actionError}
+                                  </p>
+                                )}
+                                <div className="admin-result-actions">
+                                  <button
+                                    className="admin-publish-button"
+                                    disabled={busy}
+                                    onClick={() => saveApprovedScores(result)}
+                                    type="button"
+                                  >
+                                    {busy ? "Saving…" : "Save changes"}
+                                  </button>
+                                  <button
+                                    className="admin-secondary-button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      setEditingId(null);
+                                      setDraftScores({});
+                                      setActionError("");
+                                    }}
+                                    type="button"
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              </div>
                             ) : (
+                              <>
+                                {result.status === "approved" && scores?.rows?.length > 0 && (
+                                  <div className="admin-result-actions">
+                                    <button
+                                      className="admin-secondary-button"
+                                      onClick={() => startEditing(result)}
+                                      type="button"
+                                    >
+                                      Edit approved scores
+                                    </button>
+                                  </div>
+                                )}
                               <p className="admin-result-note">
                                 {result.reviewed_at && `Reviewed ${formatDate(result.reviewed_at)}. `}
                                 {result.review_note && `Note: ${result.review_note}`}
                               </p>
+                              </>
                             )}
                           </div>
                         </td>

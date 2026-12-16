@@ -217,17 +217,22 @@ export default function EnterResultsPage() {
     return { student, entry, attendance, note, test, exam, total };
   });
 
+  const isSeniorClass = /^SSS?[1-3]/i.test((selectedClass?.name ?? "").replace(/\s+/g, ""));
   const hasInvalid = rows.some(
     (row) => row.attendance.error || row.note.error || row.test.error || row.exam.error
   );
-  const missingCount = rows.filter(
+  const scoredCount = rows.filter(
     (row) =>
-      row.attendance.value == null ||
-      row.note.value == null ||
-      row.test.value == null ||
-      row.exam.value == null
+      row.attendance.value != null &&
+      row.note.value != null &&
+      row.test.value != null &&
+      row.exam.value != null
   ).length;
-  const scoredCount = rows.length - missingCount;
+  const missingCount = rows.length - scoredCount;
+  const partialCount = rows.filter((row) => {
+    const values = [row.attendance.value, row.note.value, row.test.value, row.exam.value];
+    return values.some((value) => value != null) && values.some((value) => value == null);
+  }).length;
 
   /* ---------- Saving ---------- */
 
@@ -329,7 +334,17 @@ export default function EnterResultsPage() {
       setSaveError("Some scores are out of range. Fix the red boxes first.");
       return;
     }
-    if (missingCount > 0) {
+    if (isSeniorClass && partialCount > 0) {
+      setSaveError(
+        `Complete all four scores for each student taking this subject (${partialCount} incomplete). Leave all scores blank for students who do not take it.`
+      );
+      return;
+    }
+    if (isSeniorClass && scoredCount === 0) {
+      setSaveError("Enter complete scores for at least one student before submitting this result.");
+      return;
+    }
+    if (!isSeniorClass && missingCount > 0) {
       setSaveError(
         `Enter Attendance, Note, Test and Exam scores for every student before submitting (${missingCount} still missing).`
       );
@@ -337,7 +352,8 @@ export default function EnterResultsPage() {
     }
     const confirmed = window.confirm(
       `Submit ${selectedSubject?.name} results for ${selectedClass?.name} to the administrator?\n\n` +
-        `You will not be able to change them unless the administrator sends them back.`
+        `You will not be able to change them unless the administrator sends them back.` +
+        (isSeniorClass ? "\n\nStudents with all scores left blank will be omitted from this result." : "")
     );
     if (!confirmed) return;
 
@@ -440,6 +456,12 @@ export default function EnterResultsPage() {
               Attendance 10% · Note 10% · Test 20% · Exam 60% · Total is calculated automatically
             </p>
           </div>
+          {isSeniorClass && (
+            <p className="sd-sheet-message">
+              For SS1–SS3, enter all four scores for students taking this subject. Leave every score blank for
+              students who do not take it; they will be left off the submitted result.
+            </p>
+          )}
 
           {banner && <p className={banner.className}>{banner.text}</p>}
           {sheetError && (
