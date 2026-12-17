@@ -12,6 +12,7 @@ import StaffPage from "./pages/StaffPage";
 import StudentsPage from "./pages/StudentsPage";
 import AdminProfilePage from "./pages/AdminProfilePage";
 import PromotionPolicyPage from "./pages/PromotionPolicyPage";
+import ReportRemarksPage from "./pages/ReportRemarksPage.jsx";
 import ResultHistoryPage from "../staff-dashboard/staff-pages/ResultHistoryPage.jsx";
 import "./AdminDashboard.css";
 
@@ -28,6 +29,7 @@ const NAV_GROUPS = [
       { id: "academics", label: "Classes & subjects", icon: "▦" },
       { id: "results", label: "Results", icon: "▤" },
       { id: "result-history", label: "Result history", icon: "◷" },
+      { id: "reports-remarks", label: "Report remarks", icon: "✎" },
       { id: "promotion-policy", label: "Promotion policy", icon: "✓" },
       { id: "announcements", label: "Events & announcements", icon: "▣" },
     ],
@@ -49,6 +51,7 @@ const PAGES = {
       <ResultHistoryPage isAdmin />
     </div>
   ),
+  "reports-remarks": <ReportRemarksPage />,
   "promotion-policy": <PromotionPolicyPage />,
   announcements: <AnnouncementsPage />,
   profile: <AdminProfilePage />,

@@ -215,7 +215,19 @@
   box-shadow: 0 3px 12px rgba(23, 60, 48, 0.08);
   font: 700 1.35rem Georgia, serif;
 }
+/* Append to your admin dashboard CSS. Colours are neutral, so change them to match your navy and gold theme. */
 
+.admin-results-search { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 1rem; }
+.admin-results-search input { flex: 1; min-width: 0; height: 40px; padding: 0 0.85rem; border: 1px solid #d9dee6; background: #fff; font: inherit; font-size: 0.85rem; }
+.admin-results-search input:focus-visible { outline: 3px solid rgba(183, 139, 63, 0.5); outline-offset: 1px; }
+
+.admin-missing-summary { display: grid; gap: 0.6rem; margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid #e8e2d4; background: #f8f4e9; color: #4a4030; font-size: 0.8rem; }
+.admin-missing-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.admin-missing-chip { padding: 0.3rem 0.7rem; border: 1px solid #d9c892; border-radius: 999px; color: #7a5f25; background: #fff; font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+.admin-missing-chip:hover { background: #fdf6e3; }
+
+.admin-missing-pill { display: inline-block; padding: 0.2rem 0.5rem; color: #8a4b12; background: #fdeed9; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+.admin-missing-pill-ok { color: #2f6b45; background: #edf4ed; }
 .admin-photo-preview img {
   width: 100%;
   height: 100%;
@@ -587,6 +599,361 @@
 
 @media (max-width: 560px) {
   .admin-content { padding: 1.1rem 0.8rem 0.5rem; }
+
+  .admin-report-remarks-page {
+    max-width: 1100px;
+    margin: 0 auto 1rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border-top: 3px solid var(--admin-gold);
+    box-shadow: 0 8px 26px rgba(23, 60, 48, 0.045);
+  }
+  .admin-report-remarks-page .admin-panel-heading {
+    margin-bottom: 1.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--admin-line);
+  }
+  .admin-report-remarks-page .admin-panel-heading h2 {
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+  }
+  .admin-report-remarks-page .admin-panel-heading p {
+    margin: 0.4rem 0 0;
+    color: var(--admin-muted);
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .admin-report-remarks-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(180px, 0.9fr) minmax(180px, 0.9fr);
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--admin-line);
+    background: #f7f8f5;
+  }
+  .admin-report-remarks-field {
+    display: grid;
+    gap: 0.4rem;
+    color: #46534b;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .admin-report-remarks-control {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 0.75rem;
+    border: 1px solid #d6ddd5;
+    border-radius: 4px;
+    color: var(--admin-ink);
+    background: #fff;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  .admin-report-remarks-control:focus-visible {
+    outline: 3px solid rgba(183, 139, 63, 0.35);
+    outline-offset: 1px;
+    border-color: var(--admin-gold);
+  }
+  .admin-report-remarks-control:disabled {
+    color: var(--admin-muted);
+    background: #f0f2ef;
+  }
+  .admin-report-remarks-error,
+  .admin-report-remarks-state {
+    margin: 0.75rem 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #ead3cf;
+    color: #913d34;
+    background: #fff8f6;
+    font-size: 0.78rem;
+  }
+  .admin-report-remarks-state {
+    border-color: var(--admin-line);
+    color: var(--admin-muted);
+    background: #f7f8f5;
+  }
+  .admin-report-remarks-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    padding: 2rem 1rem;
+    border: 1px dashed #cbd6cc;
+    border-radius: 6px;
+    color: var(--admin-muted);
+    background: #fbfcfa;
+    text-align: center;
+  }
+  .admin-report-remarks-empty > span {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--admin-green);
+    background: #edf3ec;
+    font-size: 1.1rem;
+  }
+  .admin-report-remarks-empty strong {
+    color: var(--admin-green);
+    font-size: 0.85rem;
+  }
+  .admin-report-remarks-empty p {
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 700px) {
+    .admin-report-remarks-filters {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  }
+
+  .admin-report-remarks-editor {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .admin-report-remarks-toggle {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 42px;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--admin-deep);
+    border-radius: 4px;
+    color: #fff;
+    background: var(--admin-green);
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: background 150ms ease, transform 150ms ease;
+  }
+  .admin-report-remarks-toggle::before {
+    content: "✎";
+    color: #e4c47f;
+    font-size: 1rem;
+  }
+  .admin-report-remarks-toggle:hover {
+    transform: translateY(-1px);
+    background: var(--admin-deep);
+  }
+  .admin-report-remarks-content {
+    display: grid;
+    gap: 1rem;
+    padding-top: 0.15rem;
+  }
+  .admin-report-remarks-context {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border-left: 3px solid var(--admin-gold);
+    color: #46534b;
+    background: #f8f6ef;
+    font-size: 0.78rem;
+  }
+  .admin-report-remarks-signature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.55rem 1rem;
+    padding: 1rem;
+    border: 1px solid #dfe6dc;
+    border-radius: 6px;
+    background: #f7f9f6;
+  }
+  .admin-report-remarks-signature > div:first-child {
+    grid-column: 1 / -1;
+  }
+  .admin-report-remarks-subheading {
+    display: block;
+    color: var(--admin-green);
+    font: 700 0.9rem/1.3 "Segoe UI", Tahoma, sans-serif;
+  }
+  .admin-report-remarks-signature > div:first-child p {
+    margin: 0.2rem 0 0;
+    color: var(--admin-muted);
+    font-size: 0.74rem;
+  }
+  .admin-report-remarks-signature-image {
+    display: block;
+    max-width: 180px;
+    max-height: 56px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .admin-report-remarks-signature-actions {
+    justify-content: flex-end;
+  }
+  .admin-report-remarks-outline-button {
+    min-height: 38px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #b9c9bb;
+    border-radius: 4px;
+    color: var(--admin-green);
+    background: #fff;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+  .admin-report-remarks-outline-button:hover {
+    border-color: var(--admin-green);
+    background: #edf3ec;
+  }
+  .admin-report-remarks-signature-pad {
+    grid-column: 1 / -1;
+  }
+  .admin-report-remarks-signature-pad .admin-secondary-button {
+    border-color: var(--admin-line);
+    border-radius: 4px;
+    color: var(--admin-muted);
+    background: #fff;
+  }
+  .admin-report-remarks-signature-pad .admin-secondary-button:hover {
+    border-color: #b9c9bb;
+    color: var(--admin-green);
+    background: #f2f6f1;
+  }
+  .admin-report-remarks-sign-option {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    gap: 0.55rem;
+    color: #46534b;
+    font-size: 0.73rem;
+  }
+  .admin-report-remarks-sign-option input {
+    margin: 0.15rem 0 0;
+    accent-color: var(--admin-green);
+  }
+  .admin-report-remarks-student-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    align-items: start;
+    gap: 0.9rem;
+  }
+  .admin-report-remarks-student-card {
+    display: grid;
+    min-width: 0;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 1px solid #e0e6df;
+    border-top: 3px solid var(--admin-green);
+    border-radius: 5px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(23, 60, 48, 0.045);
+  }
+  .admin-report-remarks-student-card h3 {
+    margin: 0;
+    color: var(--admin-green);
+    font: 700 1rem/1.35 "Segoe UI", Tahoma, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  .admin-report-remarks-teacher-note {
+    display: grid;
+    gap: 0.35rem;
+    min-height: 82px;
+    align-content: start;
+    padding: 0.75rem;
+    border: 1px solid #e8e9e2;
+    border-radius: 4px;
+    color: #344239;
+    background: #faf9f5;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .admin-report-remarks-teacher-note > small:first-child {
+    color: #8a6c38;
+    font-size: 0.63rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .admin-report-remarks-signed-by,
+  .admin-report-remarks-principal-signature small {
+    color: var(--admin-muted);
+    font-size: 0.68rem;
+  }
+  .admin-report-remarks-no-comment {
+    color: #7e8981;
+    font-style: italic;
+  }
+  .admin-report-remarks-principal-field {
+    display: grid;
+    gap: 0.4rem;
+    color: #344239;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .admin-report-remarks-principal-field textarea {
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid #d6ddd5;
+    border-radius: 4px;
+    color: var(--admin-ink);
+    background: #fff;
+    font: 400 0.8rem/1.5 "Segoe UI", Tahoma, sans-serif;
+  }
+  .admin-report-remarks-principal-field textarea:focus-visible {
+    outline: 3px solid rgba(183, 139, 63, 0.3);
+    outline-offset: 1px;
+    border-color: var(--admin-gold);
+  }
+  .admin-report-remarks-counter {
+    justify-self: end;
+    color: #7c8880;
+    font-size: 0.66rem;
+    font-weight: 500;
+  }
+  .admin-report-remarks-principal-signature {
+    min-height: 34px;
+    align-content: center;
+    padding-top: 0.2rem;
+  }
+  .admin-report-remarks-principal-signature .admin-report-remarks-signature-image {
+    margin: 0 0 0.25rem;
+  }
+  .admin-report-remarks-notice {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #cfe0d1;
+    border-radius: 4px;
+    color: #2f6840;
+    background: #f1f8f1;
+    font-size: 0.78rem;
+  }
+  .admin-report-remarks-save-actions {
+    justify-content: flex-end;
+    padding-top: 0.25rem;
+  }
+  .admin-report-remarks-save-actions .admin-publish-button {
+    min-height: 42px;
+    padding: 0.65rem 1rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+  }
+
+  @media (max-width: 560px) {
+    .admin-report-remarks-page {
+      padding: 1rem;
+    }
+    .admin-report-remarks-signature {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .admin-report-remarks-signature-actions {
+      justify-content: flex-start;
+    }
+    .admin-report-remarks-toggle {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+    .admin-report-remarks-save-actions .admin-publish-button {
+      width: 100%;
+    }
+  }
   .admin-topbar { min-height: 58px; padding: 0 0.8rem; }
   .admin-user-name, .admin-term-badge { display: none; }
   .admin-welcome { padding: 1.1rem; }
