@@ -8,6 +8,7 @@ import { TERM_LABELS, useSchoolSettings } from "../../../hooks/useSchoolSettings
 import { usePromotionPolicy } from "../../../hooks/usePromotionPolicy.js";
 import { useTeacherAssignments } from "../../../hooks/useTeacherAssignments.js";
 import { SCHOOL_NAME } from "../../../lib/school.js";
+import "../StaffDashboard.css";
 import ReportCard, { ordinal } from "./ReportCard.jsx";
 // ^ if this file sits directly in staff-dashboard/ (not in a pages/ folder), remove one "../" from each path
 
@@ -48,17 +49,21 @@ function buildShareText({ student, className, termLabel, session, report }) {
   return lines.join("\n");
 }
 
-export default function ResultHistoryPage({ setPage }) {
+export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const { user } = useAuth();
   const settings = useSchoolSettings();
   const promotionPolicy = usePromotionPolicy();
   const { assignments, loading: assignmentsLoading, error: assignmentsError, reload } =
-    useTeacherAssignments(user?.id);
+    useTeacherAssignments(isAdmin ? undefined : user?.id);
 
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
   const [selectedTermKey, setSelectedTermKey] = useState("");
 
+  const [adminClasses, setAdminClasses] = useState([]);
+  const [classListLoading, setClassListLoading] = useState(isAdmin);
+  const [classListError, setClassListError] = useState("");
+  const [classListRequest, setClassListRequest] = useState(0);
   const [students, setStudents] = useState([]);
   const [terms, setTerms] = useState([]); // [{ key, session, term }] that have approved results
   const [expectedSubjects, setExpectedSubjects] = useState([]); // subject names the class takes
@@ -70,15 +75,44 @@ export default function ResultHistoryPage({ setPage }) {
   const [sheetsError, setSheetsError] = useState("");
   const [photoUrl, setPhotoUrl] = useState(null);
 
-  /* ---------- The teacher's classes ---------- */
+  /* ---------- Classes available to this viewer ---------- */
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+
+    let active = true;
+    setClassListLoading(true);
+    setClassListError("");
+
+    supabase
+      .from("classes")
+      .select("id, name, sort_order")
+      .order("sort_order")
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Result history classes failed:", error);
+          setClassListError("Could not load classes. Check your connection and try again.");
+          setAdminClasses([]);
+        } else {
+          setAdminClasses(data ?? []);
+        }
+        setClassListLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, classListRequest]);
 
   const classes = useMemo(() => {
+    if (isAdmin) return adminClasses;
     const byId = new Map();
     assignments.forEach((row) => {
       if (row.classes) byId.set(row.class_id, row.classes);
     });
     return [...byId.values()].sort((a, b) => a.sort_order - b.sort_order);
-  }, [assignments]);
+  }, [isAdmin, adminClasses, assignments]);
 
   const classId = classes.some((c) => c.id === selectedClassId) ? selectedClassId : classes[0]?.id ?? "";
   const selectedClass = classes.find((c) => c.id === classId);
@@ -297,7 +331,7 @@ export default function ResultHistoryPage({ setPage }) {
 
   /* ---------- Page ---------- */
 
-  if (!assignmentsLoading && !assignmentsError && assignments.length === 0) {
+  if (!isAdmin && !assignmentsLoading && !assignmentsError && assignments.length === 0) {
     return (
       <section className="sd-panel sd-page-panel">
         <h3>No classes assigned yet</h3>
@@ -312,7 +346,7 @@ export default function ResultHistoryPage({ setPage }) {
     );
   }
 
-  const busy = assignmentsLoading || classLoading || sheetsLoading;
+  const busy = (!isAdmin && assignmentsLoading) || classListLoading || classLoading || sheetsLoading;
   const shareNote = selectedStudent
     ? `Sharing opens your email app or WhatsApp with the result already written out. Email: ${
         selectedStudent.guardian_email || "no guardian email saved, so you choose the recipient"
@@ -322,12 +356,22 @@ export default function ResultHistoryPage({ setPage }) {
     : "";
 
   let cardArea;
-  if (assignmentsError || classError || sheetsError) {
+  if (assignmentsError || classListError || classError || sheetsError) {
     cardArea = (
       <section className="sd-panel sd-page-panel">
         <p className="sd-empty" role="alert">
-          {assignmentsError || classError || sheetsError}{" "}
-          <button className="sd-link-btn" onClick={assignmentsError ? reload : () => window.location.reload()} type="button">
+          {assignmentsError || classListError || classError || sheetsError}{" "}
+          <button
+            className="sd-link-btn"
+            onClick={
+              classListError
+                ? () => setClassListRequest((request) => request + 1)
+                : assignmentsError
+                  ? reload
+                  : () => window.location.reload()
+            }
+            type="button"
+          >
             Try again
           </button>
         </p>
@@ -342,7 +386,11 @@ export default function ResultHistoryPage({ setPage }) {
   } else if (students.length === 0) {
     cardArea = (
       <section className="sd-panel sd-page-panel">
-        <p className="sd-empty">No students are enrolled in {selectedClass?.name ?? "this class"} yet.</p>
+        <p className="sd-empty">
+          {classes.length === 0
+            ? "No classes have been added yet."
+            : `No students are enrolled in ${selectedClass?.name ?? "this class"} yet.`}
+        </p>
       </section>
     );
   } else if (terms.length === 0 || !report) {
@@ -383,6 +431,7 @@ export default function ResultHistoryPage({ setPage }) {
         <label>
           Class
           <select onChange={(event) => setSelectedClassId(event.target.value)} value={classId}>
+            {classes.length === 0 && <option value="">No classes available</option>}
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -424,14 +473,18 @@ export default function ResultHistoryPage({ setPage }) {
           <button className="sd-primary-btn" disabled={!report} onClick={() => window.print()} type="button">
             Print result <span>⌑</span>
           </button>
-          <button className="sd-secondary-btn" disabled={!report} onClick={() => share("email")} type="button">
-            Share by email
-          </button>
-          <button className="sd-secondary-btn" disabled={!report} onClick={() => share("whatsapp")} type="button">
-            Share on WhatsApp
-          </button>
+          {!isAdmin && (
+            <>
+              <button className="sd-secondary-btn" disabled={!report} onClick={() => share("email")} type="button">
+                Share by email
+              </button>
+              <button className="sd-secondary-btn" disabled={!report} onClick={() => share("whatsapp")} type="button">
+                Share on WhatsApp
+              </button>
+            </>
+          )}
         </div>
-        {shareNote && <p className="sd-share-note">{shareNote}</p>}
+        {!isAdmin && shareNote && <p className="sd-share-note">{shareNote}</p>}
       </section>
       {cardArea}
     </div>

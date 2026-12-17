@@ -72,6 +72,20 @@
 .admin-user-name { color: #344239; font-size: 0.75rem; font-weight: 700; }
 .admin-user-name small { display: block; margin-top: 0.1rem; color: var(--admin-muted); font-size: 0.63rem; font-weight: 400; }
 .admin-content { width: min(1440px, 100%); margin: 0 auto; padding: 1.8rem 2.2rem 1rem; }
+.admin-result-history {
+  --sd-green: var(--admin-green);
+  --sd-green-dark: var(--admin-deep);
+  --sd-gold: var(--admin-gold);
+  --sd-paper: var(--admin-paper);
+  --sd-ink: var(--admin-ink);
+  --sd-muted: var(--admin-muted);
+  --sd-line: var(--admin-line);
+  color: var(--admin-ink);
+}
+.admin-result-history .sd-results-layout { grid-template-columns: minmax(210px, 0.65fr) minmax(0, 1.5fr); }
+.admin-result-history .sd-result-controls > label { display: grid; gap: 0.35rem; margin-bottom: 0.85rem; color: #46534b; font-size: 0.69rem; font-weight: 700; }
+.admin-result-history select { width: 100%; min-width: 0; height: 39px; padding: 0 0.65rem; border: 1px solid var(--admin-line); color: #35433a; background: white; font-size: 0.75rem; }
+.admin-result-history .sd-share-actions .sd-primary-btn { width: 100%; }
 .admin-welcome { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding: 1.45rem 1.6rem; color: #fff; background: var(--admin-green); }
 .admin-welcome p { margin: 0 0 0.45rem; color: #e2c986; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; }
 .admin-welcome h1 { margin: 0 0 0.3rem; font: 500 1.55rem/1.2 Georgia, serif; }
@@ -558,6 +572,7 @@
 @media (max-width: 820px) {
   .admin-academics-page { grid-template-columns: minmax(0, 1fr); }
   .admin-academics-page > .admin-classes-panel { grid-column: auto; }
+  .admin-result-history .sd-results-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 820px) {
