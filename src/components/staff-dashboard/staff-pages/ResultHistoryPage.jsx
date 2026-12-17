@@ -14,8 +14,22 @@ import ReportCard, { ordinal } from "./ReportCard.jsx";
 
 const TERM_ORDER = { first: 1, second: 2, third: 3 };
 
+const DEPARTMENT_LABELS = { science: "Science", pure_art: "Pure Art", commercial_art: "Commercial Art" };
+
 const round1 = (value) => Math.round(value * 10) / 10;
 const round2 = (value) => Math.round(value * 100) / 100;
+
+// A subject with no department rule is taken by everyone (all junior classes, English, Maths...).
+// A subject with rules is only taken by the departments listed for it (Government -> Pure Art only).
+function makeOfferedCheck(rules) {
+  const restricted = new Map();
+  rules.forEach(({ subject, department }) => {
+    if (!subject) return;
+    if (!restricted.has(subject)) restricted.set(subject, new Set());
+    restricted.get(subject).add(department);
+  });
+  return (subject, department) => !restricted.has(subject) || restricted.get(subject).has(department);
+}
 
 // 08012345678 or +2348012345678 -> 2348012345678 (what WhatsApp links need)
 function whatsappNumber(raw) {
@@ -66,7 +80,8 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const [classListRequest, setClassListRequest] = useState(0);
   const [students, setStudents] = useState([]);
   const [terms, setTerms] = useState([]); // [{ key, session, term }] that have approved results
-  const [expectedSubjects, setExpectedSubjects] = useState([]); // subject names the class takes
+  const [classSubjectNames, setClassSubjectNames] = useState([]); // subject names assigned to the class
+  const [departmentRules, setDepartmentRules] = useState([]); // [{ subject, department }]
   const [classLoading, setClassLoading] = useState(false);
   const [classError, setClassError] = useState("");
 
@@ -117,7 +132,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const classId = classes.some((c) => c.id === selectedClassId) ? selectedClassId : classes[0]?.id ?? "";
   const selectedClass = classes.find((c) => c.id === classId);
 
-  /* ---------- Students, available terms and the class's subjects ---------- */
+  /* ---------- Students, available terms, the class's subjects and department rules ---------- */
 
   useEffect(() => {
     if (!classId) return undefined;
@@ -129,17 +144,19 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
     Promise.all([
       supabase
         .from("students")
-        .select("id, full_name, registration_number, photo_path, guardian_phone, guardian_email")
+        .select("id, full_name, registration_number, photo_path, guardian_phone, guardian_email, department")
         .eq("class_id", classId)
         .eq("status", "active")
         .order("full_name"),
       supabase.from("results").select("session, term").eq("class_id", classId).eq("status", "approved"),
       supabase.from("class_subjects").select("subjects(name)").eq("class_id", classId),
-    ]).then(([studentResult, termResult, subjectResult]) => {
+      supabase.from("department_subjects").select("department, subjects(name)").eq("class_id", classId),
+    ]).then(([studentResult, termResult, subjectResult, ruleResult]) => {
       if (!active) return;
 
-      if (studentResult.error || termResult.error || subjectResult.error) {
-        console.error("Result history failed:", studentResult.error ?? termResult.error ?? subjectResult.error);
+      const failed = studentResult.error ?? termResult.error ?? subjectResult.error ?? ruleResult.error;
+      if (failed) {
+        console.error("Result history failed:", failed);
         setClassError("Could not load this class. Check your connection and try again.");
         setClassLoading(false);
         return;
@@ -155,7 +172,12 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
 
       setStudents(studentResult.data ?? []);
       setTerms(termList);
-      setExpectedSubjects((subjectResult.data ?? []).map((row) => row.subjects?.name).filter(Boolean));
+      setClassSubjectNames((subjectResult.data ?? []).map((row) => row.subjects?.name).filter(Boolean));
+      setDepartmentRules(
+        (ruleResult.data ?? [])
+          .map((row) => ({ subject: row.subjects?.name, department: row.department }))
+          .filter((rule) => rule.subject)
+      );
       setClassLoading(false);
     });
 
@@ -232,11 +254,22 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const report = useMemo(() => {
     if (!studentId || sheets.length === 0) return null;
 
-    // Everyone's running totals, for the position in class
+    const isOffered = makeOfferedCheck(departmentRules);
+    const departmentOf = new Map(students.map((s) => [s.id, s.department ?? null]));
+    const myDepartment = departmentOf.get(studentId) ?? null;
+
+    // Only the subjects this student's department takes
+    const expectedSubjects = [...new Set([...classSubjectNames, ...departmentRules.map((rule) => rule.subject)])].filter(
+      (name) => isOffered(name, myDepartment)
+    );
+
+    // Everyone's running totals, for the position in class (each student counts only their own department's subjects)
     const averages = new Map();
     sheets.forEach((sheet) => {
+      const subject = sheet.subjects?.name;
       (sheet.result_scores ?? []).forEach((score) => {
         if (score.total == null) return;
+        if (!isOffered(subject, departmentOf.get(score.student_id) ?? null)) return;
         const entry = averages.get(score.student_id) ?? { sum: 0, count: 0 };
         entry.sum += Number(score.total);
         entry.count += 1;
@@ -245,6 +278,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
     });
 
     const rows = sheets
+      .filter((sheet) => isOffered(sheet.subjects?.name, myDepartment))
       .map((sheet) => {
         const scores = sheet.result_scores ?? [];
         const own = scores.find((score) => score.student_id === studentId);
@@ -282,8 +316,8 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
       };
     }
 
-    return { rows, summary, missingSubjects, complete };
-  }, [sheets, studentId, expectedSubjects]);
+    return { rows, summary, missingSubjects, complete, expectedCount: expectedSubjects.length };
+  }, [sheets, studentId, students, classSubjectNames, departmentRules]);
 
   const promotionDecision = useMemo(() => {
     if (!report) return null;
@@ -291,11 +325,11 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
       className: selectedClass?.name,
       rows: report.rows,
       missingSubjects: report.missingSubjects,
-      expectedSubjectCount: expectedSubjects.length,
+      expectedSubjectCount: report.expectedCount,
       policy: promotionPolicy.policy,
       policyError: promotionPolicy.error,
     });
-  }, [report, selectedClass?.name, expectedSubjects.length, promotionPolicy.policy, promotionPolicy.error]);
+  }, [report, selectedClass?.name, promotionPolicy.policy, promotionPolicy.error]);
 
   /* ---------- Share ---------- */
 
@@ -315,7 +349,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
       className: selectedClass?.name,
       termLabel,
       session: selectedTerm.session,
-      report,
+      report: { ...report, promotionDecision },
     });
 
     if (kind === "email") {
@@ -413,6 +447,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
           name: selectedStudent.full_name,
           registrationNumber: selectedStudent.registration_number,
           className: selectedClass?.name,
+          department: DEPARTMENT_LABELS[selectedStudent.department] ?? null,
           photoUrl,
         }}
         summary={report.summary}
@@ -449,6 +484,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
             {students.map((student) => (
               <option key={student.id} value={student.id}>
                 {student.full_name}
+                {student.department ? ` · ${DEPARTMENT_LABELS[student.department]}` : ""}
               </option>
             ))}
           </select>
