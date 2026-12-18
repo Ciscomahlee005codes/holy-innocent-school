@@ -15,10 +15,32 @@ import ReportCard, { ordinal } from "./ReportCard.jsx";
 const TERM_ORDER = { first: 1, second: 2, third: 3 };
 
 const DEPARTMENT_LABELS = { science: "Science", pure_art: "Pure Art", commercial_art: "Commercial Art" };
+const PURE_ART_SUBJECTS = [
+  "English Studies",
+  "Mathematics",
+  "Asusu Igbo",
+  "Government",
+  "C.R.S.",
+  "Literature",
+  "Citizenship Education",
+  "Digital Technology",
+  "Economics",
+  "Moral Instruction",
+  "Financial Accounting",
+];
 
 const round1 = (value) => Math.round(value * 10) / 10;
 const round2 = (value) => Math.round(value * 100) / 100;
 const normalizeKey = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function reportSubjectKey(subject) {
+  const key = normalizeKey(subject);
+  if (key === "englishlanguage") return "englishstudies";
+  if (key === "igbolanguage") return "asusuigbo";
+  if (key.startsWith("crs") || key.includes("christianreligiousstud")) return "crs";
+  if (key.startsWith("literaturein")) return "literature";
+  return key;
+}
 
 function isSeniorClassWithDepartments(className) {
   const key = normalizeKey(className);
@@ -313,55 +335,77 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   /* ---------- Build the report card ---------- */
 
   const report = useMemo(() => {
-    if (!studentId || sheets.length === 0) return null;
+    if (!studentId) return null;
 
     const isOffered = makeOfferedCheck(departmentRules, selectedClass?.name);
     const departmentOf = new Map(students.map((s) => [s.id, s.department ?? null]));
     const myDepartment = departmentOf.get(studentId) ?? null;
 
-    // Only the subjects this student's department takes
-    const expectedSubjects = [...new Set([...classSubjectNames, ...departmentRules.map((rule) => rule.subject)])].filter(
-      (name) => isOffered(name, myDepartment)
+    const subjectsByKey = new Map();
+    [...classSubjectNames, ...departmentRules.map((rule) => rule.subject), ...sheets.map((sheet) => sheet.subjects?.name)]
+      .filter(Boolean)
+      .forEach((name) => subjectsByKey.set(reportSubjectKey(name), name));
+
+    function expectedForDepartment(department) {
+      const expectedByKey = new Map(
+        [...subjectsByKey].filter(([, name]) => isOffered(name, department))
+      );
+      if (
+        isSeniorClassWithDepartments(selectedClass?.name) &&
+        normalizeKey(department) === "pureart"
+      ) {
+        PURE_ART_SUBJECTS.forEach((name) => {
+          const key = reportSubjectKey(name);
+          if (!expectedByKey.has(key)) expectedByKey.set(key, name);
+        });
+      }
+      return [...expectedByKey.values()];
+    }
+
+    const expectedSubjects = expectedForDepartment(myDepartment);
+    const subjectSheets = new Map(
+      sheets.map((sheet) => [reportSubjectKey(sheet.subjects?.name), sheet])
     );
 
-    // Everyone's running totals, for the position in class (each student counts only their own department's subjects)
+    // Missing result rows and sheets count as zero for each student's offered subjects.
     const averages = new Map();
-    sheets.forEach((sheet) => {
-      const subject = sheet.subjects?.name;
-      (sheet.result_scores ?? []).forEach((score) => {
-        if (score.total == null) return;
-        if (!isOffered(subject, departmentOf.get(score.student_id) ?? null)) return;
-        const entry = averages.get(score.student_id) ?? { sum: 0, count: 0 };
-        entry.sum += Number(score.total);
-        entry.count += 1;
-        averages.set(score.student_id, entry);
-      });
+    students.forEach((student) => {
+      const expected = expectedForDepartment(student.department ?? null);
+      const sum = expected.reduce((total, subject) => {
+        const score = subjectSheets
+          .get(reportSubjectKey(subject))
+          ?.result_scores?.find((row) => row.student_id === student.id);
+        return total + Number(score?.total ?? 0);
+      }, 0);
+      if (expected.length) averages.set(student.id, { sum, count: expected.length });
     });
 
-    const rows = sheets
-      .filter((sheet) => isOffered(sheet.subjects?.name, myDepartment))
-      .map((sheet) => {
-        const scores = sheet.result_scores ?? [];
-        const own = scores.find((score) => score.student_id === studentId);
-        const totals = scores.map((score) => score.total).filter((total) => total != null).map(Number);
+    const rows = expectedSubjects
+      .map((subject) => {
+        const sheet = subjectSheets.get(reportSubjectKey(subject));
+        const own = sheet?.result_scores?.find((score) => score.student_id === studentId);
+        const totals = students
+          .filter((student) => isOffered(subject, student.department ?? null))
+          .map((student) => {
+            const score = sheet?.result_scores?.find((row) => row.student_id === student.id);
+            return Number(score?.total ?? 0);
+          });
+        const total = Number(own?.total ?? 0);
         return {
-          subject: sheet.subjects?.name ?? "—",
-          attendance: own?.attendance_score ?? null,
-          note: own?.note_score ?? null,
-          test: own?.test_score ?? null,
-          exam: own?.exam_score ?? null,
-          total: own?.total ?? null,
-          grade: gradeFor(own?.total ?? null),
-          classAverage: totals.length ? round1(totals.reduce((a, b) => a + b, 0) / totals.length) : null,
+          subject: sheet?.subjects?.name ?? subject,
+          attendance: own?.attendance_score ?? 0,
+          note: own?.note_score ?? 0,
+          test: own?.test_score ?? 0,
+          exam: own?.exam_score ?? 0,
+          total,
+          grade: gradeFor(total),
+          classAverage: totals.length ? round1(totals.reduce((a, b) => a + b, 0) / totals.length) : 0,
         };
       })
       .sort((a, b) => a.subject.localeCompare(b.subject));
 
-    const approvedNames = new Set(rows.map((row) => row.subject));
-    const missingSheets = expectedSubjects.filter((name) => !approvedNames.has(name));
-    const missingScores = rows.filter((row) => row.total == null).map((row) => row.subject);
-    const missingSubjects = [...new Set([...missingSheets, ...missingScores])].sort();
-    const complete = missingSubjects.length === 0 && rows.length === expectedSubjects.length;
+    const missingSubjects = [];
+    const complete = true;
 
     let summary = null;
     const mine = averages.get(studentId);
@@ -371,8 +415,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
         totalMarks: round2(mine.sum),
         average: round1(myAverage),
         grade: gradeFor(round1(myAverage)),
-        // A position is only fair once every subject is approved
-        position: complete ? 1 + [...averages.values()].filter((e) => e.sum / e.count > myAverage).length : null,
+        position: 1 + [...averages.values()].filter((e) => e.sum / e.count > myAverage).length,
         classSize: averages.size,
       };
     }
