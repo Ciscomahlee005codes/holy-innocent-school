@@ -30,6 +30,16 @@ function isChristianReligiousStudies(subject) {
   return key.startsWith("crs") || key.includes("christianreligiousstud");
 }
 
+function isPureArtOnlySubject(subject) {
+  const key = normalizeKey(subject);
+  return (
+    key.includes("financialaccounting") ||
+    key === "government" ||
+    key === "literature" ||
+    key.startsWith("literaturein")
+  );
+}
+
 // A subject with no department rule is taken by everyone (all junior classes, English, Maths...).
 // A subject with rules is only taken by the departments listed for it (Government -> Pure Art only).
 function makeOfferedCheck(rules, className) {
@@ -48,6 +58,10 @@ function makeOfferedCheck(rules, className) {
       isSeniorClassWithDepartments(className) &&
       isChristianReligiousStudies(subjectKey)
     ) {
+      return departmentKey === "pureart";
+    }
+
+    if (isSeniorClassWithDepartments(className) && isPureArtOnlySubject(subjectKey)) {
       return departmentKey === "pureart";
     }
 
