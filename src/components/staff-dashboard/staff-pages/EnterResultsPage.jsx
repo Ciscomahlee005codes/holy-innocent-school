@@ -567,7 +567,9 @@ export default function EnterResultsPage() {
                           <strong>{total ?? "—"}</strong>
                         </td>
                         <td>
-                          <span className="sd-grade">{gradeFor(total)}</span>
+                          <span className={`sd-grade sd-grade-${gradeFor(total).toLowerCase()}`}>
+                            {gradeFor(total)}
+                          </span>
                         </td>
                       </tr>
                     ))}

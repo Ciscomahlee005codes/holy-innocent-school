@@ -604,6 +604,7 @@ export default function ResultsPage() {
                                               exam: Number(draft.exam_score),
                                             })
                                           : row.total;
+                                      const grade = gradeFor(editedTotal);
                                       return (
                                         <tr key={row.id}>
                                           <td>
@@ -645,7 +646,13 @@ export default function ResultsPage() {
                                             </td>
                                           ))}
                                           <td>{show(editedTotal)}</td>
-                                          <td>{gradeFor(editedTotal)}</td>
+                                          <td>
+                                            <strong
+                                              className={`admin-result-grade admin-result-grade-${grade.toLowerCase()}`}
+                                            >
+                                              {grade}
+                                            </strong>
+                                          </td>
                                         </tr>
                                       );
                                     })}

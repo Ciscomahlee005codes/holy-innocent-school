@@ -1,19 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap");
 
 .staff-login {
-  --sl-green: #173c30;
-  --sl-deep: #102c23;
-  --sl-gold: #c59a4a;
-  --sl-cream: #f7f4ec;
-  --sl-ink: #1c2922;
-  --sl-muted: #68746d;
-  --sl-line: #dedfd8;
+  --sl-green: #1e4f91;
+  --sl-deep: #15365f;
+  --sl-gold: #3979c4;
+  --sl-cream: #f3f7fc;
+  --sl-ink: #172334;
+  --sl-muted: #667487;
+  --sl-line: #dce5ef;
 
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(420px, 0.88fr);
   color: var(--sl-ink);
-  background: #fffefa;
+  background: #fff;
   font: 400 1rem/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -39,13 +39,13 @@
 .staff-login-visual::before {
   background: url("../../assets/Holy-inn-image2.jpeg") center / cover no-repeat;
 }
-.staff-login-visual::after { background: linear-gradient(180deg, rgba(12, 31, 24, 0.57), rgba(12, 31, 24, 0.28) 35%, rgba(12, 31, 24, 0.88)); }
+.staff-login-visual::after { background: linear-gradient(180deg, rgba(15, 39, 71, 0.57), rgba(15, 39, 71, 0.28) 35%, rgba(15, 39, 71, 0.88)); }
 .staff-login-brand, .staff-login-quote, .staff-login-location { position: relative; z-index: 1; }
 .staff-login-brand { display: inline-flex; align-items: center; gap: 0.8rem; width: fit-content; color: white; font: 600 1.15rem/1.2 "Playfair Display", Georgia, serif; text-decoration: none; }
 .staff-login-brand small { display: block; margin-top: 0.3rem; color: rgba(255, 255, 255, 0.76); font: 500 0.68rem/1.3 "DM Sans", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
 .staff-login-quote { max-width: 640px; padding-block: 4rem; }
-.staff-login-kicker { display: block; margin: 0 0 0.8rem; color: #a27e3e; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
-.staff-login-visual .staff-login-kicker { color: #dfc27e; }
+.staff-login-kicker { display: block; margin: 0 0 0.8rem; color: #3979c4; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.staff-login-visual .staff-login-kicker { color: #c4dcf8; }
 .staff-login-quote h1 { margin: 0 0 1.2rem; font: 500 clamp(2.8rem, 5vw, 5rem)/1.08 "Playfair Display", Georgia, serif; letter-spacing: -0.035em; }
 .staff-login-quote p { max-width: 430px; margin: 0; color: rgba(255, 255, 255, 0.8); font-size: 1.05rem; }
 .staff-login-location { color: rgba(255, 255, 255, 0.68); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -62,10 +62,10 @@
 .staff-login form > input, .staff-login-password-field input { width: 100%; height: 50px; padding: 0 0.9rem; border: 1px solid var(--sl-line); border-radius: 0; color: var(--sl-ink); background: white; font: inherit; font-size: 0.9rem; }
 .staff-login form > input { margin-bottom: 1.2rem; }
 .staff-login input::placeholder { color: #9aa39d; }
-.staff-login input:focus { border-color: var(--sl-green); outline: 2px solid rgba(23, 60, 48, 0.12); }
+.staff-login input:focus { border-color: var(--sl-green); outline: 2px solid rgba(30, 79, 145, 0.14); }
 .staff-login-password-label { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.45rem; }
 .staff-login-password-label > label { margin: 0; }
-.staff-login-text-button { padding: 0; border: 0; color: #856832; background: transparent; font: 600 0.75rem "DM Sans", sans-serif; cursor: pointer; }
+.staff-login-text-button { padding: 0; border: 0; color: #2867a8; background: transparent; font: 600 0.75rem "DM Sans", sans-serif; cursor: pointer; }
 .staff-login-text-button:hover { text-decoration: underline; }
 .staff-login-password-field { position: relative; }
 .staff-login-password-field input { padding-right: 4.5rem; }
@@ -74,7 +74,7 @@
 .staff-login-remember input { width: 16px; height: 16px; accent-color: var(--sl-green); }
 .staff-login-submit { width: 100%; min-height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; border: 0; color: white; background: var(--sl-green); font: 700 0.9rem "DM Sans", sans-serif; cursor: pointer; transition: background 160ms ease; }
 .staff-login-submit:hover { background: var(--sl-deep); }
-.staff-login-message { min-height: 1.4rem; margin: 0.85rem 0 0; color: #856832; font-size: 0.78rem; }
+.staff-login-message { min-height: 1.4rem; margin: 0.85rem 0 0; color: #2867a8; font-size: 0.78rem; }
 .staff-login-help { margin: 2rem 0 0; padding-top: 1.3rem; border-top: 1px solid var(--sl-line); color: var(--sl-muted); font-size: 0.8rem; }
 .staff-login-copyright { position: absolute; right: 1.5rem; bottom: 1.25rem; left: 1.5rem; margin: 0; color: #929b94; font-size: 0.68rem; text-align: center; }
 

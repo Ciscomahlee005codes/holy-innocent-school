@@ -1,9 +1,9 @@
 .admin-login {
-  --admin-login-green: #173c30;
-  --admin-login-deep: #102c23;
-  --admin-login-gold: #c59a4a;
-  --admin-login-ink: #1c2922;
-  --admin-login-muted: #68746d;
+  --admin-login-green: #1e4f91;
+  --admin-login-deep: #15365f;
+  --admin-login-gold: #3979c4;
+  --admin-login-ink: #172334;
+  --admin-login-muted: #667487;
 
   min-height: 100vh;
   display: grid;
@@ -11,8 +11,8 @@
   padding: 5rem 1.25rem 2rem;
   color: var(--admin-login-ink);
   background:
-    radial-gradient(ellipse at 15% 15%, rgba(197, 154, 74, 0.13), transparent 35%),
-    #f7f4ec;
+    radial-gradient(ellipse at 15% 15%, rgba(57, 121, 196, 0.12), transparent 35%),
+    #f3f7fc;
   font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -36,9 +36,9 @@
 .admin-login-card {
   width: min(100%, 440px);
   padding: clamp(1.75rem, 5vw, 3rem);
-  border: 1px solid #e5e3db;
-  background: #fffefa;
-  box-shadow: 0 24px 70px rgba(16, 44, 35, 0.1);
+  border: 1px solid #dce5ef;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(21, 54, 95, 0.1);
 }
 
 .admin-login-crest {
@@ -51,7 +51,7 @@
 
 .admin-login-kicker {
   margin: 0 0 0.55rem;
-  color: #856832;
+  color: #2867a8;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -83,7 +83,7 @@
   width: 100%;
   height: 50px;
   padding: 0 0.9rem;
-  border: 1px solid #dedfd8;
+  border: 1px solid #dce5ef;
   border-radius: 0;
   color: var(--admin-login-ink);
   background: white;
@@ -95,7 +95,7 @@
 
 .admin-login-card input:focus {
   border-color: var(--admin-login-green);
-  outline: 2px solid rgba(23, 60, 48, 0.12);
+  outline: 2px solid rgba(30, 79, 145, 0.14);
 }
 
 .admin-login-password { position: relative; }
@@ -136,8 +136,8 @@
   margin: 1.25rem 0 0;
   padding: 0.8rem 0.9rem;
   border-left: 3px solid var(--admin-login-gold);
-  color: #66583b;
-  background: #f7f1e4;
+  color: #275b98;
+  background: #eff6fd;
   font-size: 0.73rem;
   line-height: 1.55;
 }

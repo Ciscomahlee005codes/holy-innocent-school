@@ -18,17 +18,42 @@ const DEPARTMENT_LABELS = { science: "Science", pure_art: "Pure Art", commercial
 
 const round1 = (value) => Math.round(value * 10) / 10;
 const round2 = (value) => Math.round(value * 100) / 100;
+const normalizeKey = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function isSeniorClassWithDepartments(className) {
+  const key = normalizeKey(className);
+  return /^ss[23][a-z]*$/.test(key) || /^seniorsecondary(?:school)?[23][a-z]*$/.test(key);
+}
+
+function isChristianReligiousStudies(subject) {
+  const key = normalizeKey(subject);
+  return key.startsWith("crs") || key.includes("christianreligiousstud");
+}
 
 // A subject with no department rule is taken by everyone (all junior classes, English, Maths...).
 // A subject with rules is only taken by the departments listed for it (Government -> Pure Art only).
-function makeOfferedCheck(rules) {
+function makeOfferedCheck(rules, className) {
   const restricted = new Map();
   rules.forEach(({ subject, department }) => {
     if (!subject) return;
-    if (!restricted.has(subject)) restricted.set(subject, new Set());
-    restricted.get(subject).add(department);
+    const subjectKey = normalizeKey(subject);
+    if (!restricted.has(subjectKey)) restricted.set(subjectKey, new Set());
+    restricted.get(subjectKey).add(normalizeKey(department));
   });
-  return (subject, department) => !restricted.has(subject) || restricted.get(subject).has(department);
+  return (subject, department) => {
+    const subjectKey = normalizeKey(subject);
+    const departmentKey = normalizeKey(department);
+
+    if (
+      isSeniorClassWithDepartments(className) &&
+      isChristianReligiousStudies(subjectKey)
+    ) {
+      return departmentKey === "pureart";
+    }
+
+    const departments = restricted.get(subjectKey);
+    return !departments || departments.has(departmentKey);
+  };
 }
 
 // 08012345678 or +2348012345678 -> 2348012345678 (what WhatsApp links need)
@@ -88,6 +113,8 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const [sheets, setSheets] = useState([]); // approved sheets for the chosen term
   const [sheetsLoading, setSheetsLoading] = useState(false);
   const [sheetsError, setSheetsError] = useState("");
+  const [remarksByStudent, setRemarksByStudent] = useState({});
+  const [remarksError, setRemarksError] = useState("");
   const [photoUrl, setPhotoUrl] = useState(null);
 
   /* ---------- Classes available to this viewer ---------- */
@@ -194,6 +221,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
 
   const studentId = students.some((s) => s.id === selectedStudentId) ? selectedStudentId : students[0]?.id ?? "";
   const selectedStudent = students.find((s) => s.id === studentId);
+  const selectedRemarks = remarksByStudent[studentId] ?? null;
 
   /* ---------- Approved sheets (all subjects) for the chosen term ---------- */
 
@@ -206,24 +234,43 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
     let active = true;
     setSheetsLoading(true);
     setSheetsError("");
+    setRemarksError("");
 
-    supabase
-      .from("results")
-      .select(
-        "id, subjects(name), result_scores(student_id, attendance_score, note_score, test_score, ca_score, exam_score, total)"
-      )
-      .eq("class_id", classId)
-      .eq("session", selectedTerm.session)
-      .eq("term", selectedTerm.term)
-      .eq("status", "approved")
-      .then(({ data, error }) => {
+    Promise.all([
+      supabase
+        .from("results")
+        .select(
+          "id, subjects(name), result_scores(student_id, attendance_score, note_score, test_score, ca_score, exam_score, total)"
+        )
+        .eq("class_id", classId)
+        .eq("session", selectedTerm.session)
+        .eq("term", selectedTerm.term)
+        .eq("status", "approved"),
+      supabase
+        .from("report_remarks")
+        .select(
+          "student_id, teacher_comment, teacher_signature, teacher_name, principal_comment, principal_signature, principal_name"
+        )
+        .eq("class_id", classId)
+        .eq("session", selectedTerm.session)
+        .eq("term", selectedTerm.term),
+    ]).then(([resultsResult, remarksResult]) => {
         if (!active) return;
-        if (error) {
-          console.error("Result history sheets failed:", error);
+        if (resultsResult.error) {
+          console.error("Result history sheets failed:", resultsResult.error);
           setSheetsError("Could not load the results. Check your connection and try again.");
           setSheets([]);
         } else {
-          setSheets(data ?? []);
+          setSheets(resultsResult.data ?? []);
+        }
+        if (remarksResult.error) {
+          console.error("Result history remarks failed:", remarksResult.error);
+          setRemarksError("Report card comments and signatures could not be loaded.");
+          setRemarksByStudent({});
+        } else {
+          setRemarksByStudent(
+            Object.fromEntries((remarksResult.data ?? []).map((row) => [row.student_id, row]))
+          );
         }
         setSheetsLoading(false);
       });
@@ -254,7 +301,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const report = useMemo(() => {
     if (!studentId || sheets.length === 0) return null;
 
-    const isOffered = makeOfferedCheck(departmentRules);
+    const isOffered = makeOfferedCheck(departmentRules, selectedClass?.name);
     const departmentOf = new Map(students.map((s) => [s.id, s.department ?? null]));
     const myDepartment = departmentOf.get(studentId) ?? null;
 
@@ -317,7 +364,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
     }
 
     return { rows, summary, missingSubjects, complete, expectedCount: expectedSubjects.length };
-  }, [sheets, studentId, students, classSubjectNames, departmentRules]);
+  }, [sheets, studentId, students, classSubjectNames, departmentRules, selectedClass?.name]);
 
   const promotionDecision = useMemo(() => {
     if (!report) return null;
@@ -438,21 +485,25 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
     );
   } else {
     cardArea = (
-      <ReportCard
-        missingSubjects={report.missingSubjects}
-        promotionDecision={promotionDecision}
-        rows={report.rows}
-        session={selectedTerm.session}
-        student={{
-          name: selectedStudent.full_name,
-          registrationNumber: selectedStudent.registration_number,
-          className: selectedClass?.name,
-          department: DEPARTMENT_LABELS[selectedStudent.department] ?? null,
-          photoUrl,
-        }}
-        summary={report.summary}
-        termLabel={termLabel}
-      />
+      <>
+        <ReportCard
+          missingSubjects={report.missingSubjects}
+          remarks={selectedRemarks}
+          promotionDecision={promotionDecision}
+          rows={report.rows}
+          session={selectedTerm.session}
+          student={{
+            name: selectedStudent.full_name,
+            registrationNumber: selectedStudent.registration_number,
+            className: selectedClass?.name,
+            department: DEPARTMENT_LABELS[selectedStudent.department] ?? null,
+            photoUrl,
+          }}
+          summary={report.summary}
+          termLabel={termLabel}
+        />
+        {remarksError && <p className="sd-sheet-message sd-sheet-message-error" role="alert">{remarksError}</p>}
+      </>
     );
   }
 

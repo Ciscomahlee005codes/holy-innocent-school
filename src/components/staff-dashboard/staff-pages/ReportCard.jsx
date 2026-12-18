@@ -36,6 +36,7 @@ export default function ReportCard({
   rows,
   summary,
   missingSubjects = [],
+  remarks,
 }) {
   const generatedOn = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric" }).format(
     new Date()
@@ -107,7 +108,7 @@ export default function ReportCard({
                 <strong>{row.total ?? "—"}</strong>
               </td>
               <td>
-                <strong>{row.grade}</strong>
+                <strong className={`rc-grade rc-grade-${row.grade.toLowerCase()}`}>{row.grade}</strong>
               </td>
               <td>{row.classAverage ?? "—"}</td>
             </tr>
@@ -122,7 +123,10 @@ export default function ReportCard({
             <tr>
               <td colSpan={4}>Average</td>
               <td colSpan={4}>
-                {summary.average}% · Grade {summary.grade}
+                {summary.average}% · Grade{" "}
+                <strong className={`rc-grade rc-grade-${summary.grade.toLowerCase()}`}>
+                  {summary.grade}
+                </strong>
               </td>
             </tr>
           </tfoot>
@@ -134,6 +138,15 @@ export default function ReportCard({
           Not yet available (awaiting approval or score): {missingSubjects.join(", ")}. Position in class is shown
           once every subject is approved.
         </p>
+      )}
+
+      {remarks?.principal_comment && (
+        <section aria-label="Principal's comment" className="rc-comments">
+          <h3>Principal’s comment</h3>
+          <div className="rc-comment">
+            <p>{remarks.principal_comment}</p>
+          </div>
+        </section>
       )}
 
       {/* Temporarily hidden until term academic standing is ready to display.
@@ -161,8 +174,13 @@ export default function ReportCard({
       <footer className="rc-footer">
         <p>Grading: {GRADE_KEY}</p>
         <div className="rc-signatures">
-          <div>Class teacher</div>
-          <div>Principal</div>
+          <div className="rc-signature">
+            {remarks?.principal_signature && (
+              <img alt="Principal signature" src={remarks.principal_signature} />
+            )}
+            <span className="rc-signature-rule" />
+            <strong>Principal’s Signature</strong>
+          </div>
         </div>
         <p className="rc-generated">Generated on {generatedOn}</p>
       </footer>

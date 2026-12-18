@@ -283,7 +283,9 @@ export default function SubmittedResultsPage({ setPage }) {
                                         <td>{score.exam_score ?? "—"}</td>
                                         <td>{score.total ?? "—"}</td>
                                         <td>
-                                          <span className="sd-grade">{gradeFor(score.total)}</span>
+                                          <span className={`sd-grade sd-grade-${gradeFor(score.total).toLowerCase()}`}>
+                                            {gradeFor(score.total)}
+                                          </span>
                                         </td>
                                       </tr>
                                     ))}
