@@ -142,7 +142,32 @@
 .admin-subject-card { display: flex; flex-direction: column; align-items: flex-start; padding: 0.9rem; }
 .admin-subject-card h3 { margin: 0; color: var(--admin-green); font: 600 0.95rem/1.3 Georgia, serif; }
 .admin-subject-card p { flex: 1; margin: 0.4rem 0 0.8rem; color: var(--admin-muted); font-size: 0.68rem; line-height: 1.45; }
+.admin-subject-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-top: auto; }
 .admin-subject-card .admin-announcement-delete { align-self: flex-start; }
+.admin-subject-edit-button,
+.admin-subject-edit-save,
+.admin-subject-edit-cancel {
+  min-height: 32px;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--admin-line);
+  border-radius: 3px;
+  color: var(--admin-green);
+  background: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.admin-subject-edit-button:hover,
+.admin-subject-edit-cancel:hover { border-color: #bac9bb; background: #f5f8f4; }
+.admin-subject-edit-save { border-color: var(--admin-green); color: #fff; background: var(--admin-green); }
+.admin-subject-edit-save:hover { background: var(--admin-deep); }
+.admin-subject-edit-button:disabled,
+.admin-subject-edit-save:disabled,
+.admin-subject-edit-cancel:disabled { cursor: wait; opacity: 0.6; }
+.admin-subject-edit-form { width: 100%; display: grid; align-content: start; gap: 0.55rem; }
+.admin-subject-edit-form > label { display: grid; gap: 0.3rem; color: #46534b; font-size: 0.67rem; font-weight: 700; }
+.admin-subject-edit-form input { width: 100%; min-width: 0; height: 34px; padding: 0 0.5rem; border: 1px solid #d6ddd5; color: var(--admin-ink); background: #fff; font: inherit; font-size: 0.72rem; }
+.admin-subject-edit-form input:focus-visible { outline: 3px solid rgba(183, 139, 63, 0.35); outline-offset: 1px; border-color: var(--admin-gold); }
+.admin-subject-edit-form p { margin: 0; }
 .admin-class-picker { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 0.35rem; margin: 0; padding: 0.8rem; border: 1px solid var(--admin-line); background: white; }
 .admin-class-picker legend { padding: 0 0.35rem; color: #46534b; font-size: 0.68rem; font-weight: 700; }
 .admin-class-picker legend span { color: #8b948e; font-weight: 400; }

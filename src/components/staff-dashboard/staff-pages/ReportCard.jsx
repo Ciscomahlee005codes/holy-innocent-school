@@ -36,7 +36,6 @@ export default function ReportCard({
   rows,
   summary,
   missingSubjects = [],
-  promotionDecision,
 }) {
   const generatedOn = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "long", year: "numeric" }).format(
     new Date()
@@ -137,6 +136,7 @@ export default function ReportCard({
         </p>
       )}
 
+      {/* Temporarily hidden until term academic standing is ready to display.
       {promotionDecision && (
         <section
           aria-label="Term academic standing"
@@ -156,6 +156,7 @@ export default function ReportCard({
           <p>{promotionDecision.detail}</p>
         </section>
       )}
+      */}
 
       <footer className="rc-footer">
         <p>Grading: {GRADE_KEY}</p>

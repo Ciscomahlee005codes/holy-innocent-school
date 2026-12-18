@@ -47,6 +47,9 @@ export default function AcademicsPage() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [selectedClassId, setSelectedClassId] = useState(null);
+  const [editingSubjectId, setEditingSubjectId] = useState(null);
+  const [editSubjectName, setEditSubjectName] = useState("");
+  const [savingSubjectId, setSavingSubjectId] = useState(null);
 
   const [subjectName, setSubjectName] = useState("");
   const [chosenIds, setChosenIds] = useState([]);
@@ -147,6 +150,49 @@ export default function AcademicsPage() {
     loadAcademics();
   }
 
+  function startEditingSubject(subject) {
+    setActionError("");
+    setNotice("");
+    setEditingSubjectId(subject.id);
+    setEditSubjectName(subject.name);
+  }
+
+  function cancelEditingSubject() {
+    setEditingSubjectId(null);
+    setEditSubjectName("");
+  }
+
+  async function saveSubject(subject) {
+    const name = editSubjectName.trim();
+    if (!name) {
+      setActionError("Enter a subject name before saving.");
+      return;
+    }
+
+    setActionError("");
+    setNotice("");
+    setSavingSubjectId(subject.id);
+    const { error: updateError } = await supabase
+      .from("subjects")
+      .update({ name })
+      .eq("id", subject.id);
+    setSavingSubjectId(null);
+
+    if (updateError) {
+      console.error("Update subject failed:", updateError);
+      setActionError(
+        updateError.code === "23505"
+          ? `${name} already exists.`
+          : "Could not update that subject. Please try again."
+      );
+      return;
+    }
+
+    setNotice(`${name} has been updated.`);
+    cancelEditingSubject();
+    await loadAcademics();
+  }
+
   return (
     <div className="admin-academics-page">
       {/* Classes */}
@@ -230,20 +276,71 @@ export default function AcademicsPage() {
 
         {!loading && !error && visibleSubjects.length > 0 && (
           <Carousel label="Subjects">
-            {visibleSubjects.map((subject) => (
-              <article className="admin-subject-card" key={subject.id}>
-                <h3>{subject.name}</h3>
-                <p>{classLabel(subject)}</p>
-                <button
-                  aria-label={`Remove ${subject.name}`}
-                  className="admin-announcement-delete"
-                  onClick={() => removeSubject(subject)}
-                  type="button"
-                >
-                  Remove
-                </button>
-              </article>
-            ))}
+            {visibleSubjects.map((subject) => {
+              const isEditing = editingSubjectId === subject.id;
+              const isSaving = savingSubjectId === subject.id;
+              return (
+                <article className="admin-subject-card" key={subject.id}>
+                  {isEditing ? (
+                    <form
+                      className="admin-subject-edit-form"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        saveSubject(subject);
+                      }}
+                    >
+                      <label>
+                        Subject name
+                        <input
+                          autoFocus
+                          maxLength={100}
+                          onChange={(event) => setEditSubjectName(event.target.value)}
+                          required
+                          value={editSubjectName}
+                        />
+                      </label>
+                      <p>{classLabel(subject)}</p>
+                      <div className="admin-subject-actions">
+                        <button className="admin-subject-edit-save" disabled={isSaving} type="submit">
+                          {isSaving ? "Saving…" : "Save"}
+                        </button>
+                        <button
+                          className="admin-subject-edit-cancel"
+                          disabled={isSaving}
+                          onClick={cancelEditingSubject}
+                          type="button"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <h3>{subject.name}</h3>
+                      <p>{classLabel(subject)}</p>
+                      <div className="admin-subject-actions">
+                        <button
+                          aria-label={`Edit ${subject.name}`}
+                          className="admin-subject-edit-button"
+                          onClick={() => startEditingSubject(subject)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          aria-label={`Remove ${subject.name}`}
+                          className="admin-announcement-delete"
+                          onClick={() => removeSubject(subject)}
+                          type="button"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
           </Carousel>
         )}
       </section>
