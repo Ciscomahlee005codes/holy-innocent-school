@@ -62,6 +62,11 @@ function isPureArtOnlySubject(subject) {
   );
 }
 
+function isScienceExcludedCommercialSubject(subject) {
+  const key = normalizeKey(subject);
+  return key === "economics" || key === "commerce";
+}
+
 // A subject with no department rule is taken by everyone (all junior classes, English, Maths...).
 // A subject with rules is only taken by the departments listed for it (Government -> Pure Art only).
 function makeOfferedCheck(rules, className) {
@@ -85,6 +90,14 @@ function makeOfferedCheck(rules, className) {
 
     if (isSeniorClassWithDepartments(className) && isPureArtOnlySubject(subjectKey)) {
       return departmentKey === "pureart";
+    }
+
+    if (
+      isSeniorClassWithDepartments(className) &&
+      departmentKey === "science" &&
+      isScienceExcludedCommercialSubject(subjectKey)
+    ) {
+      return false;
     }
 
     const departments = restricted.get(subjectKey);
