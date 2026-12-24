@@ -15,32 +15,40 @@ import ReportCard, { ordinal } from "./ReportCard.jsx";
 const TERM_ORDER = { first: 1, second: 2, third: 3 };
 
 const DEPARTMENT_LABELS = { science: "Science", pure_art: "Pure Art", commercial_art: "Commercial Art" };
-const PURE_ART_SUBJECTS = [
-  "English Studies",
-  "Mathematics",
-  "Asusu Igbo",
-  "Government",
-  "C.R.S.",
-  "Literature",
-  "Citizenship Education",
-  "Digital Technology",
-  "Economics",
-  "Moral Instruction",
-  "Financial Accounting",
-];
-
+const SENIOR_DEPARTMENT_SUBJECTS = {
+  science: [
+    "English Language", "Mathematics", "Igbo", "Civic", "Biology", "Chemistry",
+    "Physics", "Agric", "Moral", "Dictation", "Computer",
+  ],
+  commercialart: [
+    "English Language", "Mathematics", "Igbo", "Civic", "Economics", "Marketing",
+    "Commerce", "Financial Accounting", "Moral", "Dictation", "Computer",
+  ],
+  pureart: [
+    "English Language", "Mathematics", "Igbo", "Civic", "CRS", "Government",
+    "Literature", "Moral", "Dictation", "Computer", "Economics",
+  ],
+};
 const round1 = (value) => Math.round(value * 10) / 10;
 const round2 = (value) => Math.round(value * 100) / 100;
 const normalizeKey = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function reportSubjectKey(subject) {
   const key = normalizeKey(subject);
-  if (key === "englishlanguage") return "englishstudies";
-  if (key === "igbolanguage") return "asusuigbo";
+  if (key === "english" || key === "englishlanguage") return "englishstudies";
+  if (key === "igbo" || key === "igbolanguage") return "asusuigbo";
+  if (key === "civic" || key === "civics" || key === "civiceducation" || key === "citizenshipeducation") return "civic";
   if (key.startsWith("crs") || key.includes("christianreligiousstud")) return "crs";
   if (key.startsWith("literaturein")) return "literature";
+  if (key === "moral") return "moralinstruction";
+  if (key.startsWith("computer") || key === "digitaltechnology") return "computer";
+  if (key.startsWith("agricultur") || key === "agric") return "agric";
   return key;
 }
+
+const SENIOR_SUBJECT_KEYS = new Set(
+  Object.values(SENIOR_DEPARTMENT_SUBJECTS).flat().map((subject) => reportSubjectKey(subject))
+);
 
 function isSeniorClassWithDepartments(className) {
   const key = normalizeKey(className);
@@ -80,6 +88,15 @@ function makeOfferedCheck(rules, className) {
   return (subject, department) => {
     const subjectKey = normalizeKey(subject);
     const departmentKey = normalizeKey(department);
+    const departmentSubjects = SENIOR_DEPARTMENT_SUBJECTS[departmentKey];
+
+    if (
+      isSeniorClassWithDepartments(className) &&
+      departmentSubjects &&
+      SENIOR_SUBJECT_KEYS.has(reportSubjectKey(subject))
+    ) {
+      return departmentSubjects.some((name) => reportSubjectKey(name) === reportSubjectKey(subject));
+    }
 
     if (
       isSeniorClassWithDepartments(className) &&
@@ -146,6 +163,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
 
   const [selectedClassId, setSelectedClassId] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState("all");
   const [selectedTermKey, setSelectedTermKey] = useState("");
 
   const [adminClasses, setAdminClasses] = useState([]);
@@ -268,8 +286,14 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
   const selectedTerm = terms.find((t) => t.key === termKey);
   const termLabel = selectedTerm ? TERM_LABELS[selectedTerm.term] : "";
 
-  const studentId = students.some((s) => s.id === selectedStudentId) ? selectedStudentId : students[0]?.id ?? "";
-  const selectedStudent = students.find((s) => s.id === studentId);
+  const departmentStudents =
+    selectedDepartment === "all"
+      ? students
+      : students.filter((student) => student.department === selectedDepartment);
+  const studentId = departmentStudents.some((s) => s.id === selectedStudentId)
+    ? selectedStudentId
+    : departmentStudents[0]?.id ?? "";
+  const selectedStudent = departmentStudents.find((s) => s.id === studentId);
   const selectedRemarks = remarksByStudent[studentId] ?? null;
 
   /* ---------- Approved sheets (all subjects) for the chosen term ---------- */
@@ -363,11 +387,9 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
       const expectedByKey = new Map(
         [...subjectsByKey].filter(([, name]) => isOffered(name, department))
       );
-      if (
-        isSeniorClassWithDepartments(selectedClass?.name) &&
-        normalizeKey(department) === "pureart"
-      ) {
-        PURE_ART_SUBJECTS.forEach((name) => {
+      const courseSubjects = SENIOR_DEPARTMENT_SUBJECTS[normalizeKey(department)];
+      if (isSeniorClassWithDepartments(selectedClass?.name) && courseSubjects) {
+        courseSubjects.forEach((name) => {
           const key = reportSubjectKey(name);
           if (!expectedByKey.has(key)) expectedByKey.set(key, name);
         });
@@ -544,6 +566,12 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
         </p>
       </section>
     );
+  } else if (departmentStudents.length === 0) {
+    cardArea = (
+      <section className="sd-panel sd-page-panel">
+        <p className="sd-empty">No students are assigned to this department yet.</p>
+      </section>
+    );
   } else if (terms.length === 0 || !report) {
     cardArea = (
       <section className="sd-panel sd-page-panel">
@@ -586,7 +614,13 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
         </div>
         <label>
           Class
-          <select onChange={(event) => setSelectedClassId(event.target.value)} value={classId}>
+          <select
+            onChange={(event) => {
+              setSelectedClassId(event.target.value);
+              setSelectedDepartment("all");
+            }}
+            value={classId}
+          >
             {classes.length === 0 && <option value="">No classes available</option>}
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -595,6 +629,20 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
             ))}
           </select>
         </label>
+        {isSeniorClassWithDepartments(selectedClass?.name) && (
+          <label>
+            Department
+            <select
+              onChange={(event) => setSelectedDepartment(event.target.value)}
+              value={selectedDepartment}
+            >
+              <option value="all">All departments</option>
+              {Object.entries(DEPARTMENT_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Select student
           <select
@@ -602,7 +650,7 @@ export default function ResultHistoryPage({ setPage, isAdmin = false }) {
             onChange={(event) => setSelectedStudentId(event.target.value)}
             value={studentId}
           >
-            {students.map((student) => (
+            {departmentStudents.map((student) => (
               <option key={student.id} value={student.id}>
                 {student.full_name}
                 {student.department ? ` · ${DEPARTMENT_LABELS[student.department]}` : ""}

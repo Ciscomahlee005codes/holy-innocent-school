@@ -76,6 +76,12 @@ export default function ReportCard({
             <dt>Class</dt>
             <dd>{student.className || "—"}</dd>
           </div>
+          {student.department && (
+            <div>
+              <dt>Department</dt>
+              <dd>{student.department}</dd>
+            </div>
+          )}
           <div>
             <dt>Position in class</dt>
             <dd>{summary?.position ? `${ordinal(summary.position)} of ${summary.classSize}` : "—"}</dd>

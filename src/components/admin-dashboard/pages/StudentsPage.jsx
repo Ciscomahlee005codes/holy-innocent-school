@@ -12,13 +12,14 @@ const EMPTY_FORM = {
   fullName: "",
   registrationNumber: "",
   classId: "",
+  department: "",
   guardianPhone: "",
   guardianEmail: "",
 };
 
 // "classes(name)" pulls the class name through the class_id relationship
 const STUDENT_COLUMNS =
-  "id, full_name, registration_number, status, class_id, photo_path, created_at, guardian_phone, guardian_email, classes(name)";
+  "id, full_name, registration_number, status, class_id, department, photo_path, created_at, guardian_phone, guardian_email, classes(name)";
 const STUDENT_PAGE_SIZE = 500;
 
 const STATUS_OPTIONS = [
@@ -26,6 +27,22 @@ const STATUS_OPTIONS = [
   { value: "graduated", label: "Graduated" },
   { value: "withdrawn", label: "Withdrawn" },
 ];
+
+const DEPARTMENT_OPTIONS = [
+  { value: "science", label: "Science" },
+  { value: "commercial_art", label: "Commercial Art" },
+  { value: "pure_art", label: "Pure Art" },
+];
+
+function isDepartmentClass(classId, classes) {
+  const name = classes.find((schoolClass) => schoolClass.id === classId)?.name ?? "";
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return /^sss?[23]$/.test(key) || /^seniorsecondary(?:school)?[23]$/.test(key);
+}
+
+function departmentLabel(value) {
+  return DEPARTMENT_OPTIONS.find((option) => option.value === value)?.label ?? "";
+}
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
@@ -223,6 +240,17 @@ export default function StudentsPage() {
     return (event) => setEditForm((current) => ({ ...current, [field]: event.target.value }));
   }
 
+  function updateClassField(setter) {
+    return (event) => {
+      const classId = event.target.value;
+      setter((current) => ({
+        ...current,
+        classId,
+        department: isDepartmentClass(classId, classes) ? current.department : "",
+      }));
+    };
+  }
+
   function pickPhoto(file, setFile, setErrorMessage) {
     const problem = checkPhoto(file);
     if (problem) {
@@ -247,6 +275,7 @@ export default function StudentsPage() {
         full_name: form.fullName.trim(),
         registration_number: form.registrationNumber.trim(),
         class_id: form.classId || null,
+        department: isDepartmentClass(form.classId, classes) ? form.department || null : null,
         guardian_phone: form.guardianPhone.trim() || null,
         guardian_email: form.guardianEmail.trim() || null,
       })
@@ -302,6 +331,7 @@ export default function StudentsPage() {
       fullName: student.full_name ?? "",
       registrationNumber: student.registration_number ?? "",
       classId: student.class_id ?? "",
+      department: student.department ?? "",
       guardianPhone: student.guardian_phone ?? "",
       guardianEmail: student.guardian_email ?? "",
       status: student.status ?? "active",
@@ -338,6 +368,7 @@ export default function StudentsPage() {
       full_name: editForm.fullName.trim(),
       registration_number: editForm.registrationNumber.trim(),
       class_id: editForm.classId || null,
+      department: isDepartmentClass(editForm.classId, classes) ? editForm.department || null : null,
       guardian_phone: editForm.guardianPhone.trim() || null,
       guardian_email: editForm.guardianEmail.trim() || null,
       status: editForm.status,
@@ -407,6 +438,7 @@ export default function StudentsPage() {
       student.full_name,
       student.registration_number,
       student.classes?.name,
+      departmentLabel(student.department),
       student.guardian_phone,
       student.guardian_email,
     ]
@@ -459,7 +491,7 @@ export default function StudentsPage() {
           </label>
           <label>
             Class
-            <select onChange={updateField("classId")} required value={form.classId}>
+            <select onChange={updateClassField(setForm)} required value={form.classId}>
               <option value="">Select class</option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -468,6 +500,17 @@ export default function StudentsPage() {
               ))}
             </select>
           </label>
+          {isDepartmentClass(form.classId, classes) && (
+            <label>
+              Department
+              <select onChange={updateField("department")} required value={form.department}>
+                <option value="">Select department</option>
+                {DEPARTMENT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Guardian phone <span>(optional)</span>
             <input
@@ -587,6 +630,7 @@ export default function StudentsPage() {
                       <th>Student</th>
                       <th>Registration no.</th>
                       <th>Class</th>
+                      <th>Department</th>
                       <th>Added</th>
                       <th>Actions</th>
                     </tr>
@@ -605,6 +649,7 @@ export default function StudentsPage() {
                           </td>
                           <td>{student.registration_number}</td>
                           <td>{className ? <span className="admin-class-pill">{className}</span> : "—"}</td>
+                          <td>{departmentLabel(student.department) || "—"}</td>
                           <td>{student.created_at ? dateFormat.format(new Date(student.created_at)) : "—"}</td>
                           <td>
                             <div className="admin-student-actions">
@@ -697,6 +742,7 @@ export default function StudentsPage() {
             <dl className="admin-profile-details">
               <div><dt>Registration number</dt><dd>{selectedStudent.registration_number || "—"}</dd></div>
               <div><dt>Class</dt><dd>{selectedStudent.classes?.name || "—"}</dd></div>
+              <div><dt>Department</dt><dd>{departmentLabel(selectedStudent.department) || "—"}</dd></div>
               <div><dt>Status</dt><dd>{statusLabel(selectedStudent.status)}</dd></div>
               <div><dt>Guardian phone</dt><dd>{selectedStudent.guardian_phone || "—"}</dd></div>
               <div><dt>Guardian email</dt><dd>{selectedStudent.guardian_email || "—"}</dd></div>
@@ -779,7 +825,7 @@ export default function StudentsPage() {
               </label>
               <label>
                 Class
-                <select onChange={updateEditField("classId")} required value={editForm.classId}>
+                <select onChange={updateClassField(setEditForm)} required value={editForm.classId}>
                   <option value="">Select class</option>
                   {classes.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -788,6 +834,21 @@ export default function StudentsPage() {
                   ))}
                 </select>
               </label>
+              {isDepartmentClass(editForm.classId, classes) && (
+                <label>
+                  Department
+                  <select
+                    onChange={updateEditField("department")}
+                    required
+                    value={editForm.department}
+                  >
+                    <option value="">Select department</option>
+                    {DEPARTMENT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label>
                 Status
                 <select onChange={updateEditField("status")} value={editForm.status}>
